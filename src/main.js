@@ -17,6 +17,7 @@ import body from './views/body.js'
 import progress from './views/progress.js'
 import workouts from './views/workouts.js'
 import profile from './views/profile.js'
+import measurements from './views/measurements.js'
 import notFound from './views/notFound.js'
 
 const app = document.querySelector('#app')
@@ -45,6 +46,7 @@ const router = createRouter({
     '/progreso': progress,
     '/entrenamiento': workouts,
     '/perfil': profile,
+    '/medidas': measurements, // action, not a tab: no nav item is marked active
   },
   defaultPath: '/inicio',
   notFound,

@@ -128,6 +128,169 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- Section title (inside a view) ---- */
+.section-title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+
+/* ---- Card ---- */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.card__header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.card__title {
+  font-size: var(--text-lg);
+}
+
+.card__text,
+.card__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Avatar card (Home) ---- */
+.avatar-card {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.avatar-card__preview {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+  color: var(--color-ar-strong);
+  background: linear-gradient(135deg, var(--color-ar-soft), var(--color-primary-soft));
+}
+
+.avatar-card__body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.avatar-card__body .button {
+  margin-top: var(--space-2);
+}
+
+/* ---- Measurement summary ---- */
+/* Columns depend on text size: 3 across at default size (even at 320px wide),
+   stacked when the user enlarges text. */
+.stat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  gap: var(--space-3);
+}
+
+.stat {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-background);
+  border-radius: var(--radius-button);
+}
+
+.stat__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.stat__value {
+  margin: 0;
+  display: grid;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.stat__unit {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+.stat__empty-mark {
+  color: var(--color-text-muted);
+}
+
+.stat__empty {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* ---- Shortcuts ---- */
+/* 2 columns at default text size (even at 320px wide), 1 with enlarged text */
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-3);
+}
+
+.shortcut {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.shortcut:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.shortcut__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-button);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.shortcut__title {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: break-word;
+}
+
+.shortcut__text {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.shortcut--primary .shortcut__icon {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.shortcut--ar .shortcut__icon {
+  background: var(--color-ar-soft);
+  color: var(--color-ar-strong);
+}
+
 /* ---- Empty / pending state ---- */
 .empty-state {
   display: grid;

@@ -15,6 +15,10 @@ const paths = {
   profile: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15 9-2 4-4 2 2-4z"/>',
+  plus: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/>',
+  ar:
+    '<path d="M12 3.5 19.5 7.75v8.5L12 20.5l-7.5-4.25v-8.5z"/>' +
+    '<path d="M4.5 7.75 12 12l7.5-4.25M12 12v8.5"/>',
 }
 
 /**
