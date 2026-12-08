@@ -77,6 +77,18 @@ Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así,
 - **Perfil:** "Ver la bienvenida de nuevo" (no borra nada; al terminar vuelve a Inicio) y "Borrar datos de este dispositivo", con confirmación.
 - Correcciones tras la revisión del código: el `aria-label` de "Atrás", que ocultaba el texto visible (WCAG 2.5.3); un subtítulo que prometía usar el alias; el pie de la bienvenida, que no quedaba abajo; y un desbordamiento previo del estado vacío con texto al 200 %.
 
+### 2026-12-08 — Formulario de medidas (iteración 2, paso 3)
+
+- **Solo interfaz:** el formulario, la revisión y la confirmación funcionan, pero **nada se guarda**. Al confirmar, la pantalla dice que los valores se descartaron. Entre el formulario y la revisión, los datos se conservan solo en memoria (`src/state/drafts.js`), separados de la futura persistencia, y se pierden al recargar.
+- **Medidas y unidades:** peso (kg), estatura, pecho, cintura, cadera, brazo y muslo (cm), agrupadas en Generales, Tronco y Extremidades. Coinciden con las regiones de las *shape keys* del avatar base. Las definiciones están en `src/services/anthropometry.js`; las unidades canónicas son kg y cm.
+- **Actualización parcial:** basta una medida. Los campos vacíos significan "no medido en esta fecha": quedan `null` y nunca se completan con 0 ni con valores anteriores. La revisión los lista como "Sin medir en esta fecha".
+- **Fecha:** obligatoria, hoy por defecto (zona horaria del dispositivo), sin fechas futuras ni días inexistentes (p. ej., 31 de febrero). Se guarda como `YYYY-MM-DD` y se muestra en formato largo en español, sin desfase por zona horaria.
+- **Validación de números:** coma o punto decimal, como máximo un decimal. Los límites por medida (p. ej., peso 20–300 kg, estatura 100–250 cm, cintura 40–200 cm) son **amplios a propósito y solo detectan errores de escritura**, como escribir la estatura en metros; **no son rangos de referencia de salud** y no juzgan el cuerpo. El rango se comprueba antes que los decimales, para que "1,75" en estatura dé un mensaje útil ("se esperan entre 100 y 250 cm"). Los límites suponen población adulta, que aún no está definida (sección 13 de la guía).
+- **Guía "Cómo medir":** un panel desplegable por medida con indicaciones simplificadas para medirse en casa, basadas en el manual STEPS de la OMS (peso, estatura, cintura y cadera) y adaptadas de los estándares de la ISAK (pecho, brazo y muslo). El punto del muslo es una aproximación casera al de la ISAK. **Pendiente de revisión del autor** antes de usarlo con participantes.
+- **Referencia al valor anterior:** cada campo muestra "Anterior: sin registro", porque todavía no hay historial.
+- **Perfil local:** el alias pasa a las medidas iniciales y a una revisión con un aviso de que la representación 3D está pendiente. "Omitir por ahora" lleva a Inicio sin medidas. La bienvenida se marca como completada al confirmar o al omitir, ya no al escribir el alias.
+- Correcciones tras la revisión del código: la pista del alias decía que se usaría para saludar, pero no se guarda; y la lista de medidas sin tomar ahora usa "y" antes del último elemento.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -110,6 +122,15 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Perfil: ver la bienvenida de nuevo; borrar cancelado no cambia nada; borrar confirmado vacía el almacenamiento; un solo *listener* tras entrar y salir varias veces | ✅ |
 | 2026-12-08 | Pantallas nuevas, Perfil e Inicio a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento horizontal, áreas táctiles ≥ 44 px, pie de la bienvenida abajo | ✅ tras corregir el estado vacío de Perfil a 320 px con texto al 200 % (3 px de desborde) |
 | 2026-12-08 | Errores de consola durante todo el flujo | ✅ ninguno |
+| 2026-12-08 | Validación de medidas y fechas en Node.js: vacío, coma y punto, dos decimales, letras, negativos, límites exactos, fuera de rango, fecha futura, 31 de febrero y 29 de febrero en año bisiesto | ✅ tras corregir que se aceptaba el 31 de febrero |
+| 2026-12-08 | Formulario: grupos por región, 7 medidas con su unidad en la etiqueta accesible, teclado decimal, campos vacíos, "Anterior: sin registro", guías cerradas que se abren, fecha de hoy con máximo hoy | ✅ |
+| 2026-12-08 | Validación en pantalla: sin medidas, dos decimales, estatura en metros, letras, fecha futura; foco en el primer error, aviso con `role="alert"`, el error se limpia al corregir y no aparecen errores nuevos al escribir | ✅ tras dar prioridad al mensaje de rango |
+| 2026-12-08 | Revisión: fecha en español sin desfase, solo las medidas tomadas con coma decimal, lista de medidas sin tomar; Editar conserva lo escrito; Atrás del navegador | ✅ |
+| 2026-12-08 | Confirmación: dice que no se guardó, foco en el `h1`, `role="status"`; tras confirmar, cancelar o recargar, el borrador desaparece y `localStorage` solo contiene la preferencia de bienvenida | ✅ |
+| 2026-12-08 | Perfil local → medidas iniciales → revisión con alias y aviso de representación pendiente → Inicio; Atrás conserva el alias; Omitir por ahora; el alias se descarta al terminar | ✅ |
+| 2026-12-08 | Un solo envío del formulario tras entrar y salir varias veces | ✅ |
+| 2026-12-08 | Formulario (con guías abiertas y errores) y revisiones a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra inferior | ✅ |
+| 2026-12-08 | Repetición de las pruebas del paso 2 (regresión) | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

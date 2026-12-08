@@ -21,7 +21,8 @@ import body from './views/body.js'
 import progress from './views/progress.js'
 import workouts from './views/workouts.js'
 import profile from './views/profile.js'
-import measurements from './views/measurements.js'
+import measurements, { initialMeasurements } from './views/measurements.js'
+import measurementsReview, { initialReview } from './views/measurementsReview.js'
 import notFound from './views/notFound.js'
 
 const app = document.querySelector('#app')
@@ -52,18 +53,23 @@ const FIRST_LAUNCH_ROUTES = new Set([
   ...Object.keys(onboardingRoutes),
   '/entrada',
   '/perfil-local',
+  '/perfil-local/medidas',
+  '/perfil-local/revisar',
 ])
 
 const routes = {
   ...onboardingRoutes,
   '/entrada': entry,
   '/perfil-local': localProfile,
+  '/perfil-local/medidas': initialMeasurements,
+  '/perfil-local/revisar': initialReview,
   '/inicio': home,
   '/mi-cuerpo': body,
   '/progreso': progress,
   '/entrenamiento': workouts,
   '/perfil': profile,
   '/medidas': measurements, // action, not a tab: no nav item is marked active
+  '/medidas/revisar': measurementsReview,
 }
 
 async function startApp() {

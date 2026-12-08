@@ -24,13 +24,14 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 
 | Incluido | Pendiente (próximas iteraciones o versiones) |
 |---|---|
-| Proyecto Vite sin frameworks de UI | Splash y onboarding, entrada con perfil local |
-| Sistema de diseño: tokens, tipografía y componentes base | Contenido de Mi cuerpo, Progreso, Entrenamiento y Perfil |
-| Router por hash y barra inferior con 5 secciones | Formulario de medidas (UI) |
-| Pantalla de Inicio con resumen vacío y accesos rápidos | Medidas iniciales y revisión dentro del perfil local |
-| Estados "En desarrollo" y "Página no encontrada" | Persistencia local (IndexedDB) — v0.3.0 |
-| Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | Cuentas reales (por definir) |
-| Componentes de interacción: campos, chips, pestañas, avisos | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
+| Proyecto Vite sin frameworks de UI | Contenido de Mi cuerpo, Progreso, Entrenamiento y Perfil |
+| Sistema de diseño: tokens, tipografía y componentes base | Revisión de los textos "Cómo medir" y de los límites de validación por el autor |
+| Router por hash y barra inferior con 5 secciones | Persistencia local de medidas (IndexedDB) — v0.3.0 |
+| Pantalla de Inicio con resumen vacío y accesos rápidos | Cuentas reales (por definir) |
+| Estados "En desarrollo" y "Página no encontrada" | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
+| Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | |
+| Componentes de interacción: campos, chips, pestañas, avisos | |
+| Formulario de medidas (UI) con guía para medirse, validación, revisión y confirmación; también como medidas iniciales del perfil local. **No guarda nada.** | |
 
 ## Rutas
 
@@ -41,10 +42,12 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | `#/progreso` | Progreso (pendiente) |
 | `#/entrenamiento` | Entrenamiento (pendiente) |
 | `#/perfil` | Perfil (pendiente) |
-| `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña (pendiente) |
+| `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña |
+| `#/medidas/revisar` | Revisar y confirmar las medidas anotadas (no se guardan) |
 | `#/onboarding/1` … `#/onboarding/3` | Bienvenida (pantalla completa, sin barra inferior) |
 | `#/entrada` | Elegir cómo empezar: perfil local o explorar sin cuenta (pantalla completa) |
 | `#/perfil-local` | Configurar el perfil local; todavía no se guarda (pantalla completa) |
+| `#/perfil-local/medidas`, `#/perfil-local/revisar` | Medidas iniciales y revisión del perfil local (pantalla completa) |
 
 Mientras no se haya completado la bienvenida, cualquier ruta que no sea de bienvenida, entrada o perfil local lleva a `#/onboarding/1`. Una vez completada, cualquier ruta desconocida muestra "Página no encontrada".
 
@@ -65,7 +68,8 @@ MetamorphAR/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
     ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
-    ├── services/              Preferencias de interfaz (localStorage)
+    ├── services/              Preferencias de interfaz (localStorage) y definiciones y validación de medidas
+    ├── state/                 Borradores temporales en memoria (formulario → revisión)
     ├── utils/                 Utilidades (escape de HTML)
     ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
@@ -85,7 +89,7 @@ Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla s
 
 ## Privacidad
 
-Esta versión no guarda ni envía datos personales o medidas corporales. El perfil local pide un nombre o alias, pero no lo guarda. Solo se guarda en `localStorage` la preferencia `metamorphar:onboardingCompleted`, que se puede borrar desde Perfil. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
+Esta versión no guarda ni envía datos personales o medidas corporales. El perfil local pide un nombre o alias y el formulario pide medidas, pero ambos solo se conservan en memoria entre el formulario y la revisión, y se descartan al confirmar o al recargar la página. Solo se guarda en `localStorage` la preferencia `metamorphar:onboardingCompleted`, que se puede borrar desde Perfil. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
 
 ## Limitaciones conocidas
 

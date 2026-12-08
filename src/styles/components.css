@@ -1045,3 +1045,122 @@
 .local-profile__back {
   padding-inline: var(--space-2);
 }
+
+/* ---- Measurement form ---- */
+[data-form-error]:empty {
+  display: none;
+}
+
+.measure-group {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.measure-group__legend {
+  float: none;
+  padding: 0;
+  margin-bottom: var(--space-4);
+  max-width: 100%;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+.measure-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.measure-guide {
+  min-width: 0;
+}
+
+.measure-guide__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--color-primary-strong);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.measure-guide__summary::-webkit-details-marker {
+  display: none;
+}
+
+.measure-guide__summary::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.measure-guide[open] > .measure-guide__summary::before {
+  transform: rotate(45deg);
+}
+
+.measure-guide p {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  margin-top: var(--space-2);
+}
+
+.measure-guide .measure-guide__source {
+  color: var(--color-text-muted);
+}
+
+.review-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.review-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.review-list__row:first-child {
+  padding-top: 0;
+}
+
+.review-list__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.review-list__label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.review-list__value {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}

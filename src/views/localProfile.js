@@ -1,7 +1,7 @@
 import { pageHeader } from '../components/pageHeader.js'
 import { notice } from '../components/notice.js'
 import { formField, setFieldError } from '../components/formField.js'
-import { setOnboardingCompleted } from '../services/preferences.js'
+import { getProfileAlias, setProfileAlias } from '../state/drafts.js'
 
 const MAX_ALIAS_LENGTH = 40
 
@@ -38,18 +38,19 @@ export default {
         ${notice({
           tone: 'warning',
           title: 'Prototipo',
-          text: 'Tu perfil todavía no se guarda: al continuar, la app no recordará estos datos. Podrás registrar tus medidas desde Inicio.',
+          text: 'Tu perfil todavía no se guarda: la app olvidará estos datos al terminar la configuración o al recargar la página.',
         })}
 
         <form class="card stack" novalidate data-local-profile-form>
           ${formField({
             id: 'alias',
             label: 'Nombre o alias',
-            hint: 'Solo se usa para saludarte. Puede ser un apodo.',
+            hint: 'Por ahora solo se muestra al revisar tu perfil. Puede ser un apodo.',
+            value: getProfileAlias() ?? '',
             required: true,
             autocomplete: 'nickname',
           })}
-          <button class="button button--primary button--block" type="submit">Continuar</button>
+          <button class="button button--primary button--block" type="submit">Siguiente</button>
         </form>
       </div>
     `
@@ -60,16 +61,17 @@ export default {
 
     function handleSubmit(event) {
       event.preventDefault()
-      const error = validateAlias(input?.value ?? '')
+      const rawValue = input?.value ?? ''
+      const error = validateAlias(rawValue)
       if (error) {
         setFieldError(field, error)
         input?.focus()
         return
       }
-      // Alias is intentionally not stored in this prototype.
+      // Alias is kept only in memory during setup and is not persisted.
       setFieldError(field, null)
-      setOnboardingCompleted(true)
-      window.location.hash = '#/inicio'
+      setProfileAlias(rawValue.trim())
+      window.location.hash = '#/perfil-local/medidas'
     }
 
     function handleInput() {
