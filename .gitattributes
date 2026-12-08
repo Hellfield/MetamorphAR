@@ -1,0 +1,13 @@
+# Normalize line endings: store LF in the repository, check out LF everywhere
+* text=auto eol=lf
+
+# Binary assets (never modify)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.glb binary
+*.woff binary
+*.woff2 binary
