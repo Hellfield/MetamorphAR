@@ -90,9 +90,22 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Chips con barra espaciadora y foco visible; opción deshabilitada no seleccionable; estado de carga del botón | ✅ |
 | 2026-12-08 | Galería a 320, 390 y 1280 px y con texto al 200 % | ✅ tras corregir desbordes de botones, avisos y pestañas a 320 px con texto al 200 % |
 | 2026-12-08 | La galería no aparece en `dist/` | ✅ |
+| 2026-12-08 | Tras mover el proyecto a `E:\`: `git status`, historial y `npm run build` | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
 El proyecto está en una carpeta sincronizada con OneDrive. Durante `npm ci`, Windows impidió borrar `node_modules/@rolldown/.../rolldown-binding.win32-x64-msvc.node` (`EPERM`), probablemente porque OneDrive o el antivirus lo tenían abierto. Al reintentar funcionó. También se observó de forma intermitente, en el servidor de desarrollo y justo después de editar archivos, el error `Failed to fetch dynamically imported module`, que desapareció al repetir la prueba; probablemente se debe a que la sincronización activa el vigilante de cambios de Vite. Si se repite, conviene mover el proyecto a una carpeta fuera de OneDrive (por ejemplo `C:\dev\MetamorphAR`) y usar Git como respaldo.
+
+### 2026-12-08 — Traslado del proyecto fuera de OneDrive
+
+Por la incidencia anterior, el autor movió la carpeta del proyecto desde el Escritorio sincronizado con OneDrive a `E:\MetamorphAR`, en un disco que OneDrive no sincroniza. Se movió la carpeta completa, incluido el historial de Git (`.git`), por lo que no cambia ningún commit ni el contenido del repositorio: el proyecto no usa rutas absolutas y Vite resuelve todo de forma relativa a la carpeta.
+
+Comprobado tras el traslado: `git status` sin cambios pendientes, historial intacto (6 commits en `main`) y `npm run build` correcto en la nueva ubicación con Node.js 26.14.0 y npm 11.21.3.
+
+Consecuencias:
+
+- OneDrive ya no hace copia de seguridad del proyecto. El respaldo queda a cargo de Git; mientras no haya un repositorio remoto, conviene copiar la carpeta (o un `git bundle`) a otro medio de vez en cuando.
+- Los archivos del avatar 3D (Blender y GLB) siguen en OneDrive, fuera de este repositorio. Se incorporarán cuando el modelo entre en la app (v0.4.0).
+- Queda por comprobar si desaparecen el `EPERM` de `npm ci` y el error intermitente de `Failed to fetch dynamically imported module`.
 
 **No probado aún:** dispositivos móviles físicos, lectores de pantalla reales (NVDA, TalkBack), Safari/iOS, Firefox, y usabilidad con personas.
