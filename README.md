@@ -43,6 +43,8 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 
 Cualquier otra ruta muestra "Página no encontrada".
 
+En desarrollo (`npm run dev`) existe además `#/dev/componentes`, una galería con todos los componentes y sus estados para revisarlos a mano. No forma parte del build de producción.
+
 ## Estructura
 
 ```text
@@ -57,8 +59,9 @@ MetamorphAR/
 └── src/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
-    ├── components/            Navbar, encabezado, estado vacío, tarjetas, iconos
-    ├── views/                 Una vista por sección
+    ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
+    ├── utils/                 Utilidades (escape de HTML)
+    ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
         ├── variables.css      Tokens de diseño (colores, tipografía, espaciado…)
         ├── global.css         Reset, tipografía base, foco, movimiento reducido

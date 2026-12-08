@@ -58,6 +58,13 @@ Inter y Manrope se instalaron con `@fontsource-variable` (OFL-1.1) en lugar de c
 
 Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así, con el texto al 200 % las palabras largas se parten y las tarjetas se apilan en vez de salirse de la pantalla.
 
+### 2026-12-08 — Componentes de interacción (iteración 2, paso 1)
+
+- Componentes nuevos: campo de formulario (`formField`, `parseDecimal`, `setFieldError`), chips y control segmentado (sobre `radio` y `checkbox` nativos), pestañas con el patrón WAI-ARIA, avisos con 4 tonos, variantes de botón y estado de carga, y `escapeHtml` para todo el texto que se inserta en el HTML.
+- Los campos decimales usan `type="text"` con `inputmode="decimal"`, porque en español se escribe la coma decimal ("72,5"). `parseDecimal` acepta coma o punto y devuelve `null` (nunca 0) si el campo está vacío o el valor no es válido.
+- Galería de componentes en `#/dev/componentes`, **solo en desarrollo** (`import.meta.env.DEV`); no se incluye en el build de producción. Si falla al cargarse, la app arranca igual.
+- Con el texto muy agrandado, los botones, avisos y pestañas pueden cortar palabras (`overflow-wrap: anywhere`) en lugar de desbordar la pantalla.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -77,9 +84,15 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Errores de consola en todas las pruebas | ✅ ninguno |
 | 2026-12-08 | Instalación limpia (`npm ci`) | ⚠️ El primer intento falló con `EPERM` al borrar un binario de `node_modules`; el segundo funcionó (ver abajo) |
 | 2026-12-08 | Verificación final: `npm run build`, `npm run dev`, `npm run preview`, licencias servidas en `/licenses/` y repetición de todas las pruebas anteriores | ✅ |
+| 2026-12-08 | Galería: contraste ≥ 4.5:1 en todo el texto, áreas táctiles ≥ 44 px | ✅ |
+| 2026-12-08 | `parseDecimal`: "72,5" y "72.5" → 72.5; "abc", vacío y "1.234,5" → no válido, con `aria-invalid` | ✅ |
+| 2026-12-08 | Pestañas con teclado (flechas, Inicio, Fin) y limpieza de *listeners* al salir de la vista | ✅ |
+| 2026-12-08 | Chips con barra espaciadora y foco visible; opción deshabilitada no seleccionable; estado de carga del botón | ✅ |
+| 2026-12-08 | Galería a 320, 390 y 1280 px y con texto al 200 % | ✅ tras corregir desbordes de botones, avisos y pestañas a 320 px con texto al 200 % |
+| 2026-12-08 | La galería no aparece en `dist/` | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
-El proyecto está en una carpeta sincronizada con OneDrive. Durante `npm ci`, Windows impidió borrar `node_modules/@rolldown/.../rolldown-binding.win32-x64-msvc.node` (`EPERM`), probablemente porque OneDrive o el antivirus lo tenían abierto. Al reintentar funcionó. Si se repite, conviene mover el proyecto a una carpeta fuera de OneDrive (por ejemplo `C:\dev\MetamorphAR`) y usar Git como respaldo.
+El proyecto está en una carpeta sincronizada con OneDrive. Durante `npm ci`, Windows impidió borrar `node_modules/@rolldown/.../rolldown-binding.win32-x64-msvc.node` (`EPERM`), probablemente porque OneDrive o el antivirus lo tenían abierto. Al reintentar funcionó. También se observó de forma intermitente, en el servidor de desarrollo y justo después de editar archivos, el error `Failed to fetch dynamically imported module`, que desapareció al repetir la prueba; probablemente se debe a que la sincronización activa el vigilante de cambios de Vite. Si se repite, conviene mover el proyecto a una carpeta fuera de OneDrive (por ejemplo `C:\dev\MetamorphAR`) y usar Git como respaldo.
 
 **No probado aún:** dispositivos móviles físicos, lectores de pantalla reales (NVDA, TalkBack), Safari/iOS, Firefox, y usabilidad con personas.

@@ -39,21 +39,37 @@ app.querySelector('[data-skip-link]').addEventListener('click', (event) => {
 
 const navbar = createNavbar(app.querySelector('.navbar'))
 
-const router = createRouter({
-  routes: {
-    '/inicio': home,
-    '/mi-cuerpo': body,
-    '/progreso': progress,
-    '/entrenamiento': workouts,
-    '/perfil': profile,
-    '/medidas': measurements, // action, not a tab: no nav item is marked active
-  },
-  defaultPath: '/inicio',
-  notFound,
-  outlet: main,
-  appName: 'MetamorphAR',
-  // No section is marked active on the not-found view.
-  onChange: (path, matched) => navbar.setActive(matched ? path : ''),
-})
+const routes = {
+  '/inicio': home,
+  '/mi-cuerpo': body,
+  '/progreso': progress,
+  '/entrenamiento': workouts,
+  '/perfil': profile,
+  '/medidas': measurements, // action, not a tab: no nav item is marked active
+}
 
-router.start()
+async function startApp() {
+  if (import.meta.env.DEV) {
+    // A failure loading this dev-only tool must never stop the app from starting.
+    try {
+      const { default: devComponents } = await import('./views/devComponents.js')
+      routes['/dev/componentes'] = devComponents
+    } catch (error) {
+      console.warn('Dev component gallery could not be loaded:', error)
+    }
+  }
+
+  const router = createRouter({
+    routes,
+    defaultPath: '/inicio',
+    notFound,
+    outlet: main,
+    appName: 'MetamorphAR',
+    // No section is marked active on the not-found view.
+    onChange: (path, matched) => navbar.setActive(matched ? path : ''),
+  })
+
+  router.start()
+}
+
+startApp()
