@@ -11,7 +11,11 @@ import './styles/components.css'
 
 import { createRouter } from './router.js'
 import { createNavbar } from './components/navbar.js'
+import { isOnboardingCompleted } from './services/preferences.js'
 
+import { ONBOARDING_STEPS, createOnboardingStep } from './views/onboarding.js'
+import entry from './views/entry.js'
+import localProfile from './views/localProfile.js'
 import home from './views/home.js'
 import body from './views/body.js'
 import progress from './views/progress.js'
@@ -39,7 +43,21 @@ app.querySelector('[data-skip-link]').addEventListener('click', (event) => {
 
 const navbar = createNavbar(app.querySelector('.navbar'))
 
+const onboardingRoutes = Object.fromEntries(
+  ONBOARDING_STEPS.map((_, index) => [`/onboarding/${index + 1}`, createOnboardingStep(index)]),
+)
+
+// Routes accessible before onboarding is completed.
+const FIRST_LAUNCH_ROUTES = new Set([
+  ...Object.keys(onboardingRoutes),
+  '/entrada',
+  '/perfil-local',
+])
+
 const routes = {
+  ...onboardingRoutes,
+  '/entrada': entry,
+  '/perfil-local': localProfile,
   '/inicio': home,
   '/mi-cuerpo': body,
   '/progreso': progress,
@@ -65,8 +83,19 @@ async function startApp() {
     notFound,
     outlet: main,
     appName: 'MetamorphAR',
+    guard: (path) => {
+      if (!isOnboardingCompleted() && !FIRST_LAUNCH_ROUTES.has(path) && !path.startsWith('/dev/')) {
+        return '/onboarding/1'
+      }
+      return null
+    },
     // No section is marked active on the not-found view.
-    onChange: (path, matched) => navbar.setActive(matched ? path : ''),
+    onChange: (path, matched, view) => {
+      const fullscreen = matched && view?.layout === 'fullscreen'
+      navbar.setHidden(fullscreen)
+      app.classList.toggle('app--fullscreen', fullscreen)
+      navbar.setActive(matched ? path : '')
+    },
   })
 
   router.start()

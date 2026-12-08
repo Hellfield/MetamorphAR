@@ -2,7 +2,7 @@
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
-> **Estado:** primera iteración de la v0.1.0 (prototipo web navegable). La versión todavía **no guarda datos, no tiene modelo 3D ni RA** y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
+> **Estado:** segunda iteración de la v0.1.0 en curso (prototipo web navegable). La versión todavía **no guarda medidas ni datos personales, no tiene modelo 3D ni RA** y no implementa autenticación. Lo único que se guarda en el dispositivo es si ya se completó la bienvenida. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
 MetamorphAR no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
@@ -27,8 +27,10 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | Proyecto Vite sin frameworks de UI | Splash y onboarding, entrada con perfil local |
 | Sistema de diseño: tokens, tipografía y componentes base | Contenido de Mi cuerpo, Progreso, Entrenamiento y Perfil |
 | Router por hash y barra inferior con 5 secciones | Formulario de medidas (UI) |
-| Pantalla de Inicio con resumen vacío y accesos rápidos | Persistencia local (IndexedDB) — v0.3.0 |
-| Estados "En desarrollo" y "Página no encontrada" | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
+| Pantalla de Inicio con resumen vacío y accesos rápidos | Medidas iniciales y revisión dentro del perfil local |
+| Estados "En desarrollo" y "Página no encontrada" | Persistencia local (IndexedDB) — v0.3.0 |
+| Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | Cuentas reales (por definir) |
+| Componentes de interacción: campos, chips, pestañas, avisos | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
 
 ## Rutas
 
@@ -40,8 +42,11 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | `#/entrenamiento` | Entrenamiento (pendiente) |
 | `#/perfil` | Perfil (pendiente) |
 | `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña (pendiente) |
+| `#/onboarding/1` … `#/onboarding/3` | Bienvenida (pantalla completa, sin barra inferior) |
+| `#/entrada` | Elegir cómo empezar: perfil local o explorar sin cuenta (pantalla completa) |
+| `#/perfil-local` | Configurar el perfil local; todavía no se guarda (pantalla completa) |
 
-Cualquier otra ruta muestra "Página no encontrada".
+Mientras no se haya completado la bienvenida, cualquier ruta que no sea de bienvenida, entrada o perfil local lleva a `#/onboarding/1`. Una vez completada, cualquier ruta desconocida muestra "Página no encontrada".
 
 En desarrollo (`npm run dev`) existe además `#/dev/componentes`, una galería con todos los componentes y sus estados para revisarlos a mano. No forma parte del build de producción.
 
@@ -60,6 +65,7 @@ MetamorphAR/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
     ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
+    ├── services/              Preferencias de interfaz (localStorage)
     ├── utils/                 Utilidades (escape de HTML)
     ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
@@ -68,7 +74,7 @@ MetamorphAR/
         └── components.css     Estilos de componentes
 ```
 
-Cada vista exporta `{ title, render(container) }`. `render` puede devolver una función de limpieza que el router ejecuta antes de mostrar la siguiente vista (para liberar *listeners*, gráficas, *canvas* o sesiones de RA).
+Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla sin barra inferior, `layout: 'fullscreen'`. `render` puede devolver una función de limpieza que el router ejecuta antes de mostrar la siguiente vista (para liberar *listeners*, gráficas, *canvas* o sesiones de RA).
 
 ## Sistema de diseño
 
@@ -79,7 +85,7 @@ Cada vista exporta `{ title, render(container) }`. `render` puede devolver una f
 
 ## Privacidad
 
-Esta versión no solicita, guarda ni envía datos personales o medidas corporales. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
+Esta versión no guarda ni envía datos personales o medidas corporales. El perfil local pide un nombre o alias, pero no lo guarda. Solo se guarda en `localStorage` la preferencia `metamorphar:onboardingCompleted`, que se puede borrar desde Perfil. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
 
 ## Limitaciones conocidas
 

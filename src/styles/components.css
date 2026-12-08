@@ -69,6 +69,10 @@
   padding-right: var(--safe-right);
 }
 
+.navbar[hidden] {
+  display: none;
+}
+
 .navbar__list {
   list-style: none;
   margin: 0 auto;
@@ -294,6 +298,8 @@
 /* ---- Empty / pending state ---- */
 .empty-state {
   display: grid;
+  /* minmax(0, 1fr): long words wrap with enlarged text instead of overflowing */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-5);
@@ -824,4 +830,218 @@
 
 .notice--error .notice__icon {
   color: var(--color-error);
+}
+
+/* ---- Fullscreen layout (first-launch flow) ---- */
+.app--fullscreen .app-main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: calc(var(--space-8) + var(--safe-bottom));
+  /* The single view fills the screen, so the onboarding footer sits at the bottom */
+  grid-template-rows: 1fr;
+}
+
+/* ---- Onboarding ---- */
+.onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-6);
+}
+
+.onboarding__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+}
+
+.onboarding__brand {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.onboarding__skip {
+  padding-inline: var(--space-3);
+}
+
+.onboarding__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.onboarding__illustration {
+  display: grid;
+  place-items: center;
+  width: min(10rem, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  border: 2px solid var(--color-primary);
+}
+
+.onboarding__illustration--ar {
+  background: var(--color-ar-soft);
+  color: var(--color-ar-strong);
+  border-color: var(--color-ar);
+}
+
+.onboarding__illustration .icon {
+  width: 60%;
+  height: 60%;
+}
+
+.onboarding__title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.onboarding__title:focus {
+  outline: none;
+}
+
+.onboarding__text {
+  max-width: 34ch;
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+.onboarding__footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.onboarding__step {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.onboarding__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.onboarding__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.onboarding__dot--current {
+  width: 1.5rem;
+  background: var(--color-primary-strong);
+}
+
+/* ---- Entry screen ---- */
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.entry__brand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.entry__logo {
+  width: 4rem;
+  height: 4rem;
+  max-width: 100%;
+}
+
+.entry__logo-bg {
+  fill: var(--color-primary-strong);
+}
+
+.entry__logo-mark {
+  fill: var(--color-on-primary);
+}
+
+.entry__wordmark {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.entry__tagline {
+  max-width: 34ch;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.entry__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.entry__title {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.entry__title:focus {
+  outline: none;
+}
+
+.entry__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.entry__option-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.entry__account {
+  gap: var(--space-3);
+}
+
+.entry__footer {
+  text-align: center;
+  padding-top: var(--space-2);
+}
+
+/* ---- Local profile setup ---- */
+.local-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.local-profile__top {
+  display: flex;
+  align-items: center;
+}
+
+.local-profile__back {
+  padding-inline: var(--space-2);
 }

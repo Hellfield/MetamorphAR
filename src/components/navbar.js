@@ -13,7 +13,7 @@ export const NAV_ITEMS = [
 /**
  * Renders the persistent bottom navigation bar.
  * @param {HTMLElement} container
- * @returns {{ setActive(path: string): void }}
+ * @returns {{ setActive(path: string): void, setHidden(hidden: boolean): void }}
  */
 export function createNavbar(container) {
   container.innerHTML = `
@@ -41,6 +41,9 @@ export function createNavbar(container) {
         if (active) link.setAttribute('aria-current', 'page')
         else link.removeAttribute('aria-current')
       }
+    },
+    setHidden(hidden) {
+      container.hidden = Boolean(hidden)
     },
   }
 }

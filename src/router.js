@@ -5,22 +5,24 @@
  * without server rewrites. Browser back/forward work through the native
  * `hashchange` event.
  *
- * A view is an object: { title: string, render(container): (() => void) | void }.
+ * A view is an object: { title: string, layout?: 'fullscreen', render(container): (() => void) | void }.
  * `render` may return a cleanup function, called before the next view renders,
  * to release listeners, timers, canvases, charts or AR sessions.
  */
 
 /**
  * @param {object} options
- * @param {Record<string, {title: string, render: Function}>} options.routes  path -> view, e.g. '/inicio'
+ * @param {Record<string, {title: string, layout?: string, render: Function}>} options.routes  path -> view, e.g. '/inicio'
  * @param {string} options.defaultPath  path used when the hash is empty, e.g. '/inicio'
- * @param {{title: string, render: Function}} options.notFound  view for unknown paths
+ * @param {{title: string, layout?: string, render: Function}} options.notFound  view for unknown paths
  * @param {HTMLElement} options.outlet  element where views render
  * @param {string} options.appName  suffix for document.title
- * @param {(path: string, matched: boolean) => void} [options.onChange]  called after each
- *   navigation; `matched` is false when the not-found view was rendered
+ * @param {(path: string) => string | null} [options.guard]  optional redirect hook run before
+ *   route matching; return a target path to redirect via location.replace, or null to continue
+ * @param {(path: string, matched: boolean, view: {title: string, layout?: string, render: Function}) => void} [options.onChange]  called after each
+ *   navigation; `matched` is false when the not-found view was rendered, `view` is the rendered view
  */
-export function createRouter({ routes, defaultPath, notFound, outlet, appName, onChange }) {
+export function createRouter({ routes, defaultPath, notFound, outlet, appName, guard, onChange }) {
   let cleanup = null
   let isFirstRender = true
 
@@ -37,6 +39,14 @@ export function createRouter({ routes, defaultPath, notFound, outlet, appName, o
       // Replace instead of push so "back" doesn't return to an empty hash.
       window.location.replace(`#${defaultPath}`)
       return
+    }
+
+    if (typeof guard === 'function') {
+      const target = guard(path)
+      if (target && target !== path) {
+        window.location.replace(`#${target}`)
+        return
+      }
     }
 
     const matched = Object.hasOwn(routes, path)
@@ -61,7 +71,7 @@ export function createRouter({ routes, defaultPath, notFound, outlet, appName, o
     }
     isFirstRender = false
 
-    onChange?.(path, matched)
+    onChange?.(path, matched, view)
   }
 
   return {

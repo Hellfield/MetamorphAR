@@ -65,6 +65,18 @@ Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así,
 - Galería de componentes en `#/dev/componentes`, **solo en desarrollo** (`import.meta.env.DEV`); no se incluye en el build de producción. Si falla al cargarse, la app arranca igual.
 - Con el texto muy agrandado, los botones, avisos y pestañas pueden cortar palabras (`overflow-wrap: anywhere`) en lugar de desbordar la pantalla.
 
+### 2026-12-08 — Primer inicio: splash, bienvenida y entrada (iteración 2, paso 2)
+
+- **Splash:** marca estática dentro de `index.html`, visible solo mientras carga el JavaScript; `main.js` la reemplaza al arrancar, sin esperas artificiales. Incluye `<noscript>`.
+- **Bienvenida:** una ruta por pantalla (`#/onboarding/1` … `/3`) para que funcione el botón Atrás del navegador. "Paso N de 3" en texto visible; los puntos son decorativos y la pantalla actual se distingue también por la forma, no solo por el color. "Omitir" lleva a la entrada y no marca la bienvenida como completada.
+- **Entrada (`#/entrada`):** "Crear perfil local" y "Explorar sin cuenta". "Iniciar sesión" y "Crear cuenta" se muestran deshabilitados con un aviso que explica por qué; no hay autenticación falsa.
+- **Perfil local (`#/perfil-local`):** pide un nombre o alias (obligatorio, máximo 40 caracteres) con validación, pero **no lo guarda**, y lo dice en pantalla. Las medidas iniciales y la revisión se conectarán cuando exista el formulario de medidas.
+- **Qué se guarda:** solo `metamorphar:onboardingCompleted` en `localStorage` (`src/services/preferences.js`), al elegir "Explorar sin cuenta" o completar el perfil local. Si `localStorage` no está disponible, se usa un valor en memoria para la sesión. Las medidas irán a IndexedDB (v0.3.0), nunca a `localStorage`.
+- **Redirección del primer inicio:** el router acepta una función `guard` que se ejecuta antes de elegir la vista. Mientras la bienvenida no esté completada, cualquier ruta que no sea de bienvenida, entrada o perfil local redirige a `#/onboarding/1` con `location.replace`, para que Atrás no vuelva a la ruta rechazada. Las rutas `/dev/` quedan exentas.
+- **Pantalla completa:** las vistas con `layout: 'fullscreen'` ocultan la barra inferior.
+- **Perfil:** "Ver la bienvenida de nuevo" (no borra nada; al terminar vuelve a Inicio) y "Borrar datos de este dispositivo", con confirmación.
+- Correcciones tras la revisión del código: el `aria-label` de "Atrás", que ocultaba el texto visible (WCAG 2.5.3); un subtítulo que prometía usar el alias; el pie de la bienvenida, que no quedaba abajo; y un desbordamiento previo del estado vacío con texto al 200 %.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -91,6 +103,13 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Galería a 320, 390 y 1280 px y con texto al 200 % | ✅ tras corregir desbordes de botones, avisos y pestañas a 320 px con texto al 200 % |
 | 2026-12-08 | La galería no aparece en `dist/` | ✅ |
 | 2026-12-08 | Tras mover el proyecto a `E:\`: `git status`, historial y `npm run build` | ✅ |
+| 2026-12-08 | Primer inicio sin datos guardados: la ruta vacía, una sección y una ruta inválida redirigen a `#/onboarding/1`; barra inferior oculta | ✅ |
+| 2026-12-08 | Bienvenida: Siguiente, Omitir, Empezar, "Paso N de 3", foco en el `h1`, Atrás / adelante del navegador | ✅ |
+| 2026-12-08 | Entrada: cuentas deshabilitadas con descripción; "Explorar sin cuenta" guarda solo `onboardingCompleted` y abre Inicio con la barra visible | ✅ |
+| 2026-12-08 | Perfil local: alias vacío, solo espacios y de 41 caracteres → error con `aria-invalid` y foco; el error se limpia al escribir; al continuar el alias no queda guardado en ninguna parte | ✅ |
+| 2026-12-08 | Perfil: ver la bienvenida de nuevo; borrar cancelado no cambia nada; borrar confirmado vacía el almacenamiento; un solo *listener* tras entrar y salir varias veces | ✅ |
+| 2026-12-08 | Pantallas nuevas, Perfil e Inicio a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento horizontal, áreas táctiles ≥ 44 px, pie de la bienvenida abajo | ✅ tras corregir el estado vacío de Perfil a 320 px con texto al 200 % (3 px de desborde) |
+| 2026-12-08 | Errores de consola durante todo el flujo | ✅ ninguno |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

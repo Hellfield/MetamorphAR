@@ -7,9 +7,51 @@
     <meta name="theme-color" content="#F5F7FA" />
     <meta name="description" content="MetamorphAR: seguimiento antropométrico con modelos 3D y realidad aumentada (prototipo)." />
     <title>MetamorphAR</title>
+    <style>
+      .splash {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        text-align: center;
+        background: #F5F7FA;
+        color: #202C39;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      .splash__name {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .splash__status {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #55626F;
+      }
+      .splash noscript p {
+        margin: 0.5rem 0 0;
+        font-size: 0.875rem;
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="splash">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="#16796E" />
+          <path d="M8 23V9h2.6l5.4 8 5.4-8H24v14h-2.8v-9.3L16 21.2l-5.2-7.5V23z" fill="#fff" />
+        </svg>
+        <p class="splash__name">MetamorphAR</p>
+        <p class="splash__status" role="status">Cargando…</p>
+        <noscript><p>MetamorphAR necesita JavaScript para funcionar.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
