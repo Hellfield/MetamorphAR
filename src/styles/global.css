@@ -64,6 +64,7 @@ h4 {
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   overflow-wrap: break-word;
+  hyphens: auto; /* uses lang="es" to hyphenate long words when they must wrap */
 }
 
 h1 {
