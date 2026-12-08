@@ -89,6 +89,14 @@ Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así,
 - **Perfil local:** el alias pasa a las medidas iniciales y a una revisión con un aviso de que la representación 3D está pendiente. "Omitir por ahora" lleva a Inicio sin medidas. La bienvenida se marca como completada al confirmar o al omitir, ya no al escribir el alias.
 - Correcciones tras la revisión del código: la pista del alias decía que se usaría para saludar, pero no se guarda; y la lista de medidas sin tomar ahora usa "y" antes del último elemento.
 
+### 2026-12-08 — Mi cuerpo (iteración 2, paso 4)
+
+- **Selector 3D / RA:** las pestañas accesibles existentes (WAI-ARIA). `#/mi-cuerpo` abre en "Vista 3D" y `#/mi-cuerpo/ra` en "Realidad aumentada"; el acceso "Ver en RA" de Inicio usa la segunda. Cambiar de pestaña no cambia la URL.
+- **Vista 3D:** escenario neutro con un marcador provisional explícito ("Vista previa no disponible"); no hay *canvas* ni modelo. Aviso de que el avatar será una representación aproximada, no un escaneo ni un diagnóstico (secciones 2 y 8.1 de la guía). La rotación, el zoom, las vistas frente / lado / espalda y la selección de regiones esperan al modelo 3D (v0.4.0–v0.5.0).
+- **RA:** comprobación real de compatibilidad en `src/modules/augmentedReality.js`: contexto seguro (HTTPS), presencia de `navigator.xr` e `isSessionSupported('immersive-ar')`. No pide permiso de cámara ni inicia ninguna sesión. Cada resultado tiene su mensaje; incluso si el dispositivo es compatible, la pantalla dice que la RA todavía no está implementada. "Iniciar realidad aumentada" está deshabilitado con su explicación. El resultado se anuncia en una región `role="status"` que permanece en la página (al reemplazar la región entera, los lectores de pantalla pueden no anunciarlo).
+- **Panel "Tus medidas":** las 7 medidas como "Sin registro", "Último registro: ninguno todavía" y acceso a "Registrar medidas".
+- Corrección tras la revisión del código: la región de estado de RA se reemplazaba completa en lugar de cambiar solo su contenido.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -131,6 +139,12 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Un solo envío del formulario tras entrar y salir varias veces | ✅ |
 | 2026-12-08 | Formulario (con guías abiertas y errores) y revisiones a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra inferior | ✅ |
 | 2026-12-08 | Repetición de las pruebas del paso 2 (regresión) | ✅ |
+| 2026-12-08 | Mi cuerpo: pestaña inicial según la ruta, "Mi cuerpo" activo en ambas rutas, marcador 3D sin *canvas*, aviso de representación aproximada, 7 medidas "Sin registro", enlace a Registrar medidas, "Ver en RA" desde Inicio | ✅ |
+| 2026-12-08 | Pestañas 3D / RA con teclado (flechas, Fin) y un solo cambio por clic tras entrar varias veces | ✅ |
+| 2026-12-08 | Comprobación de RA con el WebXR real de Edge de escritorio (resultado: no compatible) y con `navigator.xr` simulado: compatible, no compatible, sin WebXR, error y sin HTTPS; ningún mensaje dice que la RA funcione | ✅ |
+| 2026-12-08 | Un resultado tardío de WebXR no escribe en otra vista tras navegar | ✅ |
+| 2026-12-08 | Mi cuerpo (3D y RA) a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra. Con texto al 200 % a 320 px, "Realidad aumentada" se corta a mitad de palabra en su pestaña | ✅ |
+| 2026-12-08 | Repetición de las pruebas de los pasos 2 y 3 (regresión) | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

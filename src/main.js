@@ -17,7 +17,7 @@ import { ONBOARDING_STEPS, createOnboardingStep } from './views/onboarding.js'
 import entry from './views/entry.js'
 import localProfile from './views/localProfile.js'
 import home from './views/home.js'
-import body from './views/body.js'
+import body, { bodyAr } from './views/body.js'
 import progress from './views/progress.js'
 import workouts from './views/workouts.js'
 import profile from './views/profile.js'
@@ -65,6 +65,7 @@ const routes = {
   '/perfil-local/revisar': initialReview,
   '/inicio': home,
   '/mi-cuerpo': body,
+  '/mi-cuerpo/ra': bodyAr,
   '/progreso': progress,
   '/entrenamiento': workouts,
   '/perfil': profile,

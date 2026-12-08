@@ -1164,3 +1164,78 @@
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
+
+/* ---- My Body ---- */
+.body-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  min-height: 18rem;
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-surface), var(--color-background));
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.body-stage__illustration {
+  display: grid;
+  place-items: center;
+  width: min(8.5rem, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  border: 2px solid var(--color-primary);
+}
+
+.body-stage__illustration .icon {
+  width: 60%;
+  height: 60%;
+}
+
+.body-stage .badge {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.body-stage .card__title,
+.body-stage .card__text {
+  max-width: 34ch;
+  overflow-wrap: anywhere;
+}
+
+.body-ar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.body-ar .card__title,
+.body-ar .card__text {
+  overflow-wrap: anywhere;
+}
+
+.body-ar__subtitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.body-ar__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.body-ar__list li {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
