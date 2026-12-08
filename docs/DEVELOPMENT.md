@@ -1,0 +1,85 @@
+# Desarrollo de MetamorphAR
+
+Registro de decisiones técnicas y de las pruebas realizadas. Distingue lo que se implementó de lo que se verificó.
+
+## Entorno
+
+| Herramienta | Versión | Instalación |
+|---|---|---|
+| Node.js (LTS) | 26.14.0 | `winget install OpenJS.NodeJS.LTS` |
+| npm | 11.21.3 | Incluido con Node.js |
+| Git | 2.56.1 | `winget install Git.Git` |
+| Vite | 8.4.1 | Plantilla `create-vite@9.4.0`, `--template vanilla` |
+
+Vite 8.4.1 requiere Node.js `^20.19.0 || >=22.12.0` (campo `engines` del paquete, consultado con `npm view`).
+
+## Decisiones
+
+### 2026-12-07 — Repositorio local
+
+- Rama principal `main`, sin repositorio remoto por ahora.
+- `.gitattributes` con `eol=lf` para que los saltos de línea sean uniformes entre sistemas.
+- `.gitignore` ampliado con secretos (`.env*`, `*.pem`, `*.key`) y datos personales (`/private/`, `*.personal.json`).
+
+### 2026-12-07 — Contraste de colores (WCAG 2.x)
+
+Razones de contraste calculadas con la fórmula de luminancia relativa de WCAG:
+
+| Combinación | Razón | Texto normal (4.5:1) | Texto grande / UI (3:1) |
+|---|---:|:---:|:---:|
+| `#202C39` texto sobre `#F5F7FA` fondo | 13.21 | ✅ | ✅ |
+| `#249D8F` primario sobre blanco | 3.34 | ❌ | ✅ |
+| Blanco sobre `#249D8F` primario | 3.34 | ❌ | ✅ |
+| `#16796E` primario fuerte sobre blanco | 5.26 | ✅ | ✅ |
+| `#16796E` primario fuerte sobre `#F5F7FA` | 4.90 | ✅ | ✅ |
+| `#526FE5` RA sobre blanco | 4.41 | ❌ | ✅ |
+| `#83C5BE` menta sobre blanco | 1.96 | ❌ | ❌ |
+| `#202C39` texto sobre `#83C5BE` menta | 7.22 | ✅ | ✅ |
+
+Consecuencias:
+
+- Los botones principales usan `#16796E` con texto blanco, no `#249D8F`.
+- El turquesa y el azul de marca se reservan para texto grande, iconos y bordes. La menta se reserva para decoración y gráficas.
+- Colores derivados agregados (no están en la guía): `--color-ar-strong #4058C9` (6.07:1), `--color-text-muted #55626F` (6.24:1), `--color-border #8794A1` (3.10:1, bordes de campos), `--color-error #B3261E` (6.54:1, solo errores de formulario o sistema).
+- La sección activa de la barra se indica con color, fondo y negrita, no solo con color.
+
+### 2026-12-07 — Fuentes locales
+
+Inter y Manrope se instalaron con `@fontsource-variable` (OFL-1.1) en lugar de cargarlas desde Google Fonts: no hacen peticiones a terceros y funcionan sin conexión en el futuro build móvil. El build incluye un archivo `.woff2` por alfabeto, pero el navegador descarga solo los que necesita el texto, gracias a `unicode-range`.
+
+### 2026-12-07 — Navegación
+
+- Router por hash (`#/inicio`…), que funciona en hosting estático y en Capacitor sin configurar el servidor.
+- Al navegar, el foco pasa al `h1` de la nueva vista para los lectores de pantalla. En la carga inicial no se mueve el foco.
+- La etiqueta de la pestaña de entrenamiento es **"Entrenar"**: "Entrenamiento" no cabe en una pestaña de 64 px a 320 px de ancho. El título de la página sí es "Entrenamiento". Decisión aprobada por el autor.
+- `#/medidas` es una acción y no una pestaña, por lo que no marca ninguna sección activa.
+
+### 2026-12-08 — Diseño con texto agrandado
+
+Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así, con el texto al 200 % las palabras largas se parten y las tarjetas se apilan en vez de salirse de la pantalla.
+
+## Registro de pruebas
+
+Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
+
+| Fecha | Prueba | Resultado |
+|---|---|---|
+| 2026-12-07 | `npm run build` y `npm run dev` con la plantilla inicial | ✅ |
+| 2026-12-07 | Navegación por las 5 rutas: título, `h1` y pestaña activa | ✅ |
+| 2026-12-07 | Atrás / adelante del navegador | ✅ |
+| 2026-12-07 | Ruta inválida y subruta inexistente → "Página no encontrada" sin pestaña activa | ✅ (la subruta marcaba "Progreso" activa; corregido) |
+| 2026-12-07 | Teclado: Tab muestra "Saltar al contenido" y Enter enfoca `<main>` | ✅ |
+| 2026-12-07 | Anchos de 320, 390, 430 y 1280 px: sin desbordamiento horizontal ni contenido tapado por la barra | ✅ |
+| 2026-12-07 | Texto al 200 % (navegación) | ✅ tras corregir el desbordamiento del título y de la barra |
+| 2026-12-08 | Inicio: cada acceso rápido lleva a su vista y las áreas táctiles miden ≥ 48 px | ✅ |
+| 2026-12-08 | Inicio: los valores ausentes se muestran como "Sin registro" y nunca como 0 | ✅ |
+| 2026-12-08 | Inicio con texto al 200 % | ✅ tras corregir el desbordamiento de las cuadrículas |
+| 2026-12-08 | Errores de consola en todas las pruebas | ✅ ninguno |
+| 2026-12-08 | Instalación limpia (`npm ci`) | ⚠️ El primer intento falló con `EPERM` al borrar un binario de `node_modules`; el segundo funcionó (ver abajo) |
+| 2026-12-08 | Verificación final: `npm run build`, `npm run dev`, `npm run preview`, licencias servidas en `/licenses/` y repetición de todas las pruebas anteriores | ✅ |
+
+### Incidencia conocida: carpeta dentro de OneDrive
+
+El proyecto está en una carpeta sincronizada con OneDrive. Durante `npm ci`, Windows impidió borrar `node_modules/@rolldown/.../rolldown-binding.win32-x64-msvc.node` (`EPERM`), probablemente porque OneDrive o el antivirus lo tenían abierto. Al reintentar funcionó. Si se repite, conviene mover el proyecto a una carpeta fuera de OneDrive (por ejemplo `C:\dev\MetamorphAR`) y usar Git como respaldo.
+
+**No probado aún:** dispositivos móviles físicos, lectores de pantalla reales (NVDA, TalkBack), Safari/iOS, Firefox, y usabilidad con personas.
