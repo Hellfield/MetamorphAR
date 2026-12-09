@@ -6,6 +6,8 @@ Aplicación móvil de seguimiento antropométrico: registro de medidas corporale
 
 MetamorphAR no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
+**Versión web de prueba:** <https://hellfield.github.io/MetamorphAR/> (se publica automáticamente desde `main`).
+
 ## Requisitos
 
 - Node.js `^20.19.0` o `>=22.12.0` (probado con Node.js 26.14.0 y npm 11.21.3)
@@ -19,6 +21,19 @@ npm run dev        # servidor de desarrollo: http://localhost:5173
 npm run build      # build de producción en dist/
 npm run preview    # sirve dist/ localmente: http://localhost:4173
 ```
+
+## Publicación en GitHub Pages
+
+Cada envío a `main` ejecuta el flujo [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml): instala con `npm ci`, compila con la ruta base `/MetamorphAR/` y publica `dist/` en GitHub Pages. También se puede lanzar a mano desde la pestaña *Actions* ("Run workflow"). Requiere, una sola vez, *Settings → Pages → Source: GitHub Actions*.
+
+La ruta base solo se aplica en esa compilación (variable `BASE_PATH`, ver [`vite.config.js`](vite.config.js)); en local la app se sirve desde `/`. Para reproducir la compilación de Pages en tu equipo:
+
+```bash
+BASE_PATH=/MetamorphAR/ npm run build     # en Git Bash, antepón MSYS_NO_PATHCONV=1
+BASE_PATH=/MetamorphAR/ npm run preview   # http://localhost:4173/MetamorphAR/
+```
+
+La página publicada es pública para cualquiera que tenga el enlace. La app no guarda ni envía datos personales.
 
 ## Alcance de esta iteración
 
@@ -63,6 +78,8 @@ En desarrollo (`npm run dev`) existe además `#/dev/componentes`, una galería c
 ```text
 MetamorphAR/
 ├── index.html                 Documento base (lang="es")
+├── vite.config.js             Ruta base (variable BASE_PATH para GitHub Pages)
+├── .github/workflows/         Publicación automática en GitHub Pages
 ├── public/
 │   ├── favicon.svg            Icono provisional original
 │   └── licenses/              Licencias de las fuentes (se publican con el build)

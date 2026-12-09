@@ -17,7 +17,7 @@ Vite 8.4.1 requiere Node.js `^20.19.0 || >=22.12.0` (campo `engines` del paquete
 
 ### 2026-12-07 — Repositorio local
 
-- Rama principal `main`, sin repositorio remoto por ahora.
+- Rama principal `main`, sin repositorio remoto por ahora (ver la entrada del 2026-12-08 sobre GitHub).
 - `.gitattributes` con `eol=lf` para que los saltos de línea sean uniformes entre sistemas.
 - `.gitignore` ampliado con secretos (`.env*`, `*.pem`, `*.key`) y datos personales (`/private/`, `*.personal.json`).
 
@@ -142,6 +142,13 @@ Estado de los entregables de la sección 11 de la guía:
 
 Criterios de aceptación: 1–3 y 6–8 se comprobaron con pruebas automatizadas (ver registro). 4 y 5 se comprobaron en Edge de escritorio a 320, 390, 430 y 1280 px con texto al 100 % y 200 %; falta probarlos en dispositivos físicos y con lectores de pantalla.
 
+### 2026-12-08 — Repositorio en GitHub y publicación en GitHub Pages
+
+- **Repositorio:** <https://github.com/Hellfield/MetamorphAR>, creado por el autor sin README, `.gitignore` ni licencia generados (el proyecto ya los tenía o, en el caso de la licencia, queda pendiente de decidir) y con SHA-1, el formato del repositorio local. Se subieron `main` y el tag `v0.1.0`; la autenticación se hizo con Git Credential Manager. Se creó privado y el autor lo hizo **público** después, para poder usar GitHub Pages sin plan de pago. Sin licencia, el código es visible pero no se concede permiso para reutilizarlo. El autor decidió mantener su correo como autor de los commits.
+- **Publicación:** flujo `.github/workflows/deploy-pages.yml`, basado en el de la documentación de Vite (vite.dev, "Deploying a Static Site → GitHub Pages", consultada el 2026-12-08). Las acciones se fijaron al commit de cada etiqueta (checkout v7.0.1, setup-node v7.1.0, configure-pages v6.0.0, upload-pages-artifact v5.0.0, deploy-pages v5.0.1); los hashes se comprobaron con `git ls-remote` contra los repositorios oficiales. Node.js `lts/*`.
+- **Ruta base:** el sitio vive en `/MetamorphAR/`. `vite.config.js` toma la base de la variable `BASE_PATH`, que solo define el flujo de publicación; en local sigue siendo `/`, así que los comandos y las pruebas locales no cambian. El enrutado por hash no necesita reescrituras en el servidor. En Git Bash (Windows), al definir `BASE_PATH` a mano hay que anteponer `MSYS_NO_PATHCONV=1`, porque Git Bash convierte `/MetamorphAR/` en una ruta de Windows.
+- La página publicada es pública para cualquiera con el enlace. La app no guarda ni envía datos personales; antes de pruebas con participantes sigue pendiente revisar consentimiento y protección de datos (sección 7 de la guía).
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -204,6 +211,8 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Aceptación en el build de producción (`npm run preview`), con la galería ausente de `dist/` | ✅ 27/27 |
 | 2026-12-08 | Repetición en producción de todas las pruebas de los pasos 2 a 6 | ✅ 154/154 |
 | 2026-12-08 | Búsqueda de credenciales, archivos sensibles y medidas fijas en los archivos versionados | ✅ ninguno |
+| 2026-12-08 | Compilación con `BASE_PATH=/MetamorphAR/`: HTML, JS, CSS, fuentes y favicon bajo `/MetamorphAR/`; la compilación local sigue en `/` | ✅ (en Git Bash, tras desactivar la conversión de rutas) |
+| 2026-12-08 | Aceptación (27) y pruebas de los pasos 2 a 6 (154) sobre esa compilación servida en `http://localhost:4173/MetamorphAR/`, incluidos los enlaces a las licencias | ✅ 181/181 |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
