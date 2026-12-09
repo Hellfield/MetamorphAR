@@ -24,7 +24,7 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 
 | Incluido | Pendiente (próximas iteraciones o versiones) |
 |---|---|
-| Proyecto Vite sin frameworks de UI | Contenido de Progreso, Entrenamiento y Perfil |
+| Proyecto Vite sin frameworks de UI | Contenido de Entrenamiento y Perfil |
 | Sistema de diseño: tokens, tipografía y componentes base | Revisión de los textos "Cómo medir" y de los límites de validación por el autor |
 | Router por hash y barra inferior con 5 secciones | Persistencia local de medidas (IndexedDB) — v0.3.0 |
 | Pantalla de Inicio con resumen vacío y accesos rápidos | Cuentas reales (por definir) |
@@ -32,7 +32,8 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | |
 | Componentes de interacción: campos, chips, pestañas, avisos | |
 | Formulario de medidas (UI) con guía para medirse, validación, revisión y confirmación; también como medidas iniciales del perfil local. **No guarda nada.** | |
-| Mi cuerpo: selector 3D / RA, marcador 3D provisional, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel de medidas vacío | |
+| Mi cuerpo: selector 3D / RA, marcador 3D provisional, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel de medidas vacío | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
+| Progreso: pestañas Evolución, Historial y Comparar con selectores de periodo y medida y estados vacíos; sin gráficas ni datos inventados | Gráficas reales con Chart.js (v0.6.0) |
 
 ## Rutas
 
@@ -41,7 +42,7 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | `#/inicio` | Inicio (ruta por defecto) |
 | `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (marcador provisional) |
 | `#/mi-cuerpo/ra` | Mi cuerpo, pestaña de RA (compatibilidad; la RA aún no está implementada) |
-| `#/progreso` | Progreso (pendiente) |
+| `#/progreso` | Progreso: evolución, historial y comparación (estados vacíos) |
 | `#/entrenamiento` | Entrenamiento (pendiente) |
 | `#/perfil` | Perfil (pendiente) |
 | `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña |

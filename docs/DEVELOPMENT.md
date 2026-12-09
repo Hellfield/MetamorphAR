@@ -103,6 +103,14 @@ La guía (secciones 8.2 y 10) pide una prueba técnica de RA temprana en un disp
 
 Decisión del autor: aplazar la prueba de RA hasta tener una app prototipo, con un dispositivo compatible con ARCore. Mientras tanto, la app solo comprueba la compatibilidad (paso 4) y no afirma que la RA funcione. Riesgo abierto: no se sabe aún si WebXR servirá dentro del empaquetado móvil o si hará falta una integración nativa (sección 8.2).
 
+### 2026-12-08 — Progreso (iteración 2, paso 5)
+
+- **Tres pestañas** (mismo componente que Mi cuerpo): Evolución, Historial y Comparar (sección 5.2 de la guía).
+- **Evolución:** selector de periodo (Semana, Mes, Trimestre, Todo) y de medida (las 7, como radios). Al cambiarlos se actualiza la tarjeta: título, periodo y un mensaje vacío concreto ("Aún no hay registros de cintura en los últimos tres meses…") que explica que hacen falta al menos dos registros para ver una gráfica y un cambio. Primer registro, último registro y cambio se muestran como "Sin registro". No hay gráfica: Chart.js se añadirá en la v0.6.0, cuando existan registros.
+- **Historial:** estado vacío con acceso a "Registrar medidas" y la aclaración de que el guardado llegará en una próxima versión.
+- **Comparar:** dos selectores de fecha deshabilitados, con la razón asociada ("Necesitas al menos dos registros para comparar") y un aviso de que solo se comparan registros reales, sin cuerpos hipotéticos ni predicciones.
+- Todo se genera a partir de `records = []`. Cuando exista la persistencia (v0.3.0), la lógica para un solo registro, huecos en los datos y periodos sin registros deberá tratarse sin inventar tendencias (sección 5.2).
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -151,6 +159,11 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Un resultado tardío de WebXR no escribe en otra vista tras navegar | ✅ |
 | 2026-12-08 | Mi cuerpo (3D y RA) a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra. Con texto al 200 % a 320 px, "Realidad aumentada" se corta a mitad de palabra en su pestaña | ✅ |
 | 2026-12-08 | Repetición de las pruebas de los pasos 2 y 3 (regresión) | ✅ |
+| 2026-12-08 | Progreso: Mes y Peso por defecto, 7 medidas como radios con leyendas; al cambiar medida y periodo (ratón y teclado) se actualizan título, periodo y mensaje; el foco se queda en el radio; todo sigue en "Sin registro"; no hay *canvas* ni SVG de datos | ✅ |
+| 2026-12-08 | Historial vacío con enlace a Registrar medidas; Comparar con selectores deshabilitados, razón asociada, solo "Sin registros" y aviso sin cuerpos hipotéticos; texto del selector deshabilitado con contraste ≈ 5,8:1 | ✅ |
+| 2026-12-08 | Un solo repintado por cambio tras entrar y salir varias veces | ✅ |
+| 2026-12-08 | Las tres pestañas a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra | ✅ |
+| 2026-12-08 | Repetición de las pruebas de los pasos 2, 3 y 4 (regresión) | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
