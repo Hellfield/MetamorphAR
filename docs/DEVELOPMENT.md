@@ -97,6 +97,12 @@ Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así,
 - **Panel "Tus medidas":** las 7 medidas como "Sin registro", "Último registro: ninguno todavía" y acceso a "Registrar medidas".
 - Corrección tras la revisión del código: la región de estado de RA se reemplazaba completa en lugar de cambiar solo su contenido.
 
+### 2026-12-08 — Prueba temprana de RA aplazada
+
+La guía (secciones 8.2 y 10) pide una prueba técnica de RA temprana en un dispositivo físico. Se intentó con el teléfono disponible del autor, un POCO X6 Pro 5G, conectado por USB con reenvío de puertos de `edge://inspect`, pero la sesión de depuración no llegó a funcionar. Además, ese modelo **no figura en la lista oficial de dispositivos compatibles con ARCore** (consultada el 2026-12-08), por lo que WebXR `immersive-ar` probablemente no está disponible en él.
+
+Decisión del autor: aplazar la prueba de RA hasta tener una app prototipo, con un dispositivo compatible con ARCore. Mientras tanto, la app solo comprueba la compatibilidad (paso 4) y no afirma que la RA funcione. Riesgo abierto: no se sabe aún si WebXR servirá dentro del empaquetado móvil o si hará falta una integración nativa (sección 8.2).
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
