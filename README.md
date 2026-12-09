@@ -2,7 +2,7 @@
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
-> **Estado:** segunda iteración de la v0.1.0 en curso (prototipo web navegable). La versión todavía **no guarda medidas ni datos personales, no tiene modelo 3D ni RA** y no implementa autenticación. Lo único que se guarda en el dispositivo es si ya se completó la bienvenida. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
+> **Estado:** v0.1.0, prototipo web navegable: todas las pantallas principales existen con su estructura y sus estados vacíos. La versión todavía **no guarda medidas ni datos personales, no tiene modelo 3D ni RA** y no implementa autenticación. Lo único que se guarda en el dispositivo es si ya se completó la bienvenida. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
 MetamorphAR no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
@@ -25,7 +25,7 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | Incluido | Pendiente (próximas iteraciones o versiones) |
 |---|---|
 | Proyecto Vite sin frameworks de UI | Catálogo de ejercicios, rutinas y sesiones (v0.7.0) |
-| Sistema de diseño: tokens, tipografía y componentes base | Revisión de los textos "Cómo medir" y de los límites de validación por el autor |
+| Sistema de diseño: tokens, tipografía y componentes base | Población objetivo (edad) para ajustar los límites de validación |
 | Router por hash y barra inferior con 5 secciones | Persistencia local de medidas (IndexedDB) — v0.3.0 |
 | Pantalla de Inicio con resumen vacío y accesos rápidos | Cuentas reales (por definir) |
 | Estados "En desarrollo" y "Página no encontrada" | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
@@ -99,9 +99,12 @@ Esta versión no guarda ni envía datos personales o medidas corporales. El perf
 
 ## Limitaciones conocidas
 
-- Solo se probó en Edge de escritorio, simulando tamaños de celular; no se ha probado en dispositivos físicos.
-- Con el texto al 200 %, las etiquetas de la barra inferior se cortan a mitad de palabra y la barra ocupa unos 133 px de alto.
-- La silueta del avatar en Inicio es un icono provisional.
+- Solo se probó en Edge de escritorio, simulando tamaños de celular; no se ha probado en dispositivos físicos, con lectores de pantalla reales (NVDA, TalkBack) ni en Firefox o Safari.
+- No se ha probado la realidad aumentada en un dispositivo: la prueba quedó aplazada hasta tener una app prototipo y un teléfono compatible con ARCore.
+- Los límites de validación de las medidas son amplios y solo detectan errores de escritura; suponen población adulta, que aún no está definida.
+- Con el texto al 200 %, las etiquetas de la barra inferior y de algunas pestañas se cortan a mitad de palabra, y la barra ocupa unos 133 px de alto.
+- La silueta del avatar en Inicio y en Mi cuerpo es un icono provisional.
+- Si `npm ci` falla con `EPERM`, probablemente hay un servidor de Vite abierto (`npm run dev` o `npm run preview`) que bloquea un binario de `node_modules`: ciérralo y repite.
 
 ## Licencias
 

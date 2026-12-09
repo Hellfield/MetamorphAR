@@ -4,9 +4,8 @@
  * Canonical storage units: kilograms (kg) and centimetres (cm).
  * Missing values are null, never 0.
  *
- * PENDING AUTHOR REVIEW: the how-to-measure texts are simplified for
- * self-measurement at home from published protocols, and must be reviewed by
- * the author before testing with participants:
+ * The how-to-measure texts are simplified for self-measurement at home from
+ * published protocols (reviewed by the author on 2026-12-08):
  *   - WHO STEPS Surveillance Manual (World Health Organization), physical
  *     measurements section: height, weight, waist and hip circumference.
  *   - ISAK, International Standards for Anthropometric Assessment (2011):
@@ -29,7 +28,7 @@
  * @property {'kg' | 'cm'} unit
  * @property {number} min  inclusive typo-catching bound
  * @property {number} max  inclusive typo-catching bound
- * @property {string} howTo  Spanish how-to-measure text (pending author review)
+ * @property {string} howTo  Spanish how-to-measure text
  * @property {string} source  short protocol reference shown to the user
  */
 

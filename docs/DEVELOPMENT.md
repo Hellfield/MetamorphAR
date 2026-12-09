@@ -84,7 +84,7 @@ Las cuadrículas usan `minmax(0, 1fr)` y `auto-fit` con mínimos en `rem`. Así,
 - **Actualización parcial:** basta una medida. Los campos vacíos significan "no medido en esta fecha": quedan `null` y nunca se completan con 0 ni con valores anteriores. La revisión los lista como "Sin medir en esta fecha".
 - **Fecha:** obligatoria, hoy por defecto (zona horaria del dispositivo), sin fechas futuras ni días inexistentes (p. ej., 31 de febrero). Se guarda como `YYYY-MM-DD` y se muestra en formato largo en español, sin desfase por zona horaria.
 - **Validación de números:** coma o punto decimal, como máximo un decimal. Los límites por medida (p. ej., peso 20–300 kg, estatura 100–250 cm, cintura 40–200 cm) son **amplios a propósito y solo detectan errores de escritura**, como escribir la estatura en metros; **no son rangos de referencia de salud** y no juzgan el cuerpo. El rango se comprueba antes que los decimales, para que "1,75" en estatura dé un mensaje útil ("se esperan entre 100 y 250 cm"). Los límites suponen población adulta, que aún no está definida (sección 13 de la guía).
-- **Guía "Cómo medir":** un panel desplegable por medida con indicaciones simplificadas para medirse en casa, basadas en el manual STEPS de la OMS (peso, estatura, cintura y cadera) y adaptadas de los estándares de la ISAK (pecho, brazo y muslo). El punto del muslo es una aproximación casera al de la ISAK. **Pendiente de revisión del autor** antes de usarlo con participantes.
+- **Guía "Cómo medir":** un panel desplegable por medida con indicaciones simplificadas para medirse en casa, basadas en el manual STEPS de la OMS (peso, estatura, cintura y cadera) y adaptadas de los estándares de la ISAK (pecho, brazo y muslo). El punto del muslo es una aproximación casera al de la ISAK. Textos revisados por el autor el 2026-12-08.
 - **Referencia al valor anterior:** cada campo muestra "Anterior: sin registro", porque todavía no hay historial.
 - **Perfil local:** el alias pasa a las medidas iniciales y a una revisión con un aviso de que la representación 3D está pendiente. "Omitir por ahora" lleva a Inicio sin medidas. La bienvenida se marca como completada al confirmar o al omitir, ya no al escribir el alias.
 - Correcciones tras la revisión del código: la pista del alias decía que se usaría para saludar, pero no se guarda; y la lista de medidas sin tomar ahora usa "y" antes del último elemento.
@@ -116,6 +116,31 @@ Decisión del autor: aplazar la prueba de RA hasta tener una app prototipo, con 
 - **Entrenamiento:** pestañas Explorar, Mis rutinas e Historial (sección 9.4 de la guía). El buscador aparece deshabilitado con su razón; el catálogo se importará en la v0.7.0. No se muestran ejercicios, cifras ni imágenes: los recuentos deberán calcularse a partir de los datos importados (sección 9.1) y las imágenes y GIF de Gym visual no se usan sin autorización (sección 9.2). "Crear rutina" está deshabilitado con su explicación. Un aviso recuerda que el entrenamiento es complementario.
 - **Perfil:** el aviso genérico "en desarrollo" se reemplazó por secciones concretas: Tu perfil (no hay perfil guardado; enlace para configurarlo), Preferencias (unidades: solo sistema métrico; imperial deshabilitado con su razón), Privacidad y permisos, Datos de este dispositivo (bienvenida y borrado, sin cambios), Próximamente (objetivo personal opcional, recordatorios, exportar y borrar registros) y Acerca de (no es una herramienta médica; enlaces a las licencias de las fuentes, con la ruta base de Vite).
 - Correcciones tras la revisión: los enlaces a las licencias estaban dentro del texto (≈ 17 px de alto); WCAG lo admite como excepción, pero la guía pide áreas táctiles de 48 px, así que pasaron a botones de texto. Además, el paso añadió reglas globales para campos deshabilitados, el control segmentado y el estado vacío; la regresión de los pasos anteriores las cubrió.
+
+### 2026-12-08 — Verificación final de la v0.1.0 (iteración 2, paso 7)
+
+- **Causa del `EPERM` de `npm ci`:** no era OneDrive. Al repetirlo fuera de OneDrive volvió a fallar, y la causa era un servidor de desarrollo de Vite abierto que mantenía cargado `rolldown-binding.win32-x64-msvc.node`. Al cerrarlo, `npm ci` funcionó a la primera.
+- Versión subida a `0.1.0` en `package.json` y `package-lock.json`.
+
+Estado de los entregables de la sección 11 de la guía:
+
+| Entregable | Estado |
+|---|---|
+| Proyecto con Vite, sin frameworks de UI | ✅ |
+| Estructura modular y README con comandos y alcance | ✅ |
+| Tokens CSS, tipografía y componentes básicos (sección 4) | ✅ |
+| Router y navegación entre las 5 secciones, historial del navegador y rutas inválidas | ✅ |
+| Splash, bienvenida y entrada con perfil local o exploración, sin autenticación falsa | ✅ |
+| Inicio con tarjetas, resumen vacío y accesos funcionales | ✅ |
+| Mi cuerpo con marcador 3D provisional, acceso al formulario y estado de RA no disponible | ✅ (con comprobación real de compatibilidad con WebXR) |
+| Formularios de medidas como interfaz, sin guardar datos | ✅ |
+| Progreso con estados vacíos, historial y comparación, sin datos inventados | ✅ |
+| Entrenamiento con Explorar, Mis rutinas e Historial | ✅ (sin catálogo, previsto para la v0.7.0) |
+| Perfil y preferencias básicas con estados explícitos para lo pendiente | ✅ |
+| Diseño adaptable, accesibilidad básica y estados de interacción | ✅ en Edge de escritorio; ⚠️ sin probar en dispositivos ni con lectores de pantalla |
+| Build web local verificado; despliegue remoto solo si se autoriza | ✅ local; sin despliegue remoto (no autorizado) |
+
+Criterios de aceptación: 1–3 y 6–8 se comprobaron con pruebas automatizadas (ver registro). 4 y 5 se comprobaron en Edge de escritorio a 320, 390, 430 y 1280 px con texto al 100 % y 200 %; falta probarlos en dispositivos físicos y con lectores de pantalla.
 
 ## Registro de pruebas
 
@@ -174,6 +199,11 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Perfil: seis secciones, sin el aviso genérico, IDs únicos, unidades métricas con imperial no seleccionable y su razón, "Configurar perfil local", licencias servidas (200, texto plano), borrado de datos y un solo *listener* | ✅ |
 | 2026-12-08 | Entrenamiento (tres pestañas) y Perfil a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra | ✅ tras convertir los enlaces de licencias en botones de texto (la regresión del paso 2 los detectó) |
 | 2026-12-08 | Repetición de las pruebas de los pasos 2 a 5 (regresión) | ✅ |
+| 2026-12-08 | `npm ci` en `E:\` | ⚠️ Falló con `EPERM` por un servidor de Vite abierto; tras cerrarlo, ✅ sin vulnerabilidades (`npm audit`) y con las versiones del lockfile |
+| 2026-12-08 | Aceptación en `npm run dev`: primer inicio, 5 secciones con pestaña activa y título, atrás / adelante, 3 rutas inválidas, atajos de Inicio, "Saltar al contenido" con teclado, nombre accesible en todos los controles de 9 pantallas, resumen sin valores, sin peticiones a terceros, galería disponible, licencias servidas, sin errores de consola | ✅ 27/27 |
+| 2026-12-08 | Aceptación en el build de producción (`npm run preview`), con la galería ausente de `dist/` | ✅ 27/27 |
+| 2026-12-08 | Repetición en producción de todas las pruebas de los pasos 2 a 6 | ✅ 154/154 |
+| 2026-12-08 | Búsqueda de credenciales, archivos sensibles y medidas fijas en los archivos versionados | ✅ ninguno |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
