@@ -24,7 +24,7 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 
 | Incluido | Pendiente (próximas iteraciones o versiones) |
 |---|---|
-| Proyecto Vite sin frameworks de UI | Contenido de Entrenamiento y Perfil |
+| Proyecto Vite sin frameworks de UI | Catálogo de ejercicios, rutinas y sesiones (v0.7.0) |
 | Sistema de diseño: tokens, tipografía y componentes base | Revisión de los textos "Cómo medir" y de los límites de validación por el autor |
 | Router por hash y barra inferior con 5 secciones | Persistencia local de medidas (IndexedDB) — v0.3.0 |
 | Pantalla de Inicio con resumen vacío y accesos rápidos | Cuentas reales (por definir) |
@@ -34,6 +34,8 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | Formulario de medidas (UI) con guía para medirse, validación, revisión y confirmación; también como medidas iniciales del perfil local. **No guarda nada.** | |
 | Mi cuerpo: selector 3D / RA, marcador 3D provisional, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel de medidas vacío | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
 | Progreso: pestañas Evolución, Historial y Comparar con selectores de periodo y medida y estados vacíos; sin gráficas ni datos inventados | Gráficas reales con Chart.js (v0.6.0) |
+| Entrenamiento: pestañas Explorar, Mis rutinas e Historial con estados vacíos; sin ejercicios ni imágenes | Unidades imperiales, objetivo personal, recordatorios y exportación de datos |
+| Perfil: perfil local, unidades (solo métrico), privacidad y permisos, datos del dispositivo, funciones próximas y licencias | |
 
 ## Rutas
 
@@ -43,8 +45,8 @@ npm run preview    # sirve dist/ localmente: http://localhost:4173
 | `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (marcador provisional) |
 | `#/mi-cuerpo/ra` | Mi cuerpo, pestaña de RA (compatibilidad; la RA aún no está implementada) |
 | `#/progreso` | Progreso: evolución, historial y comparación (estados vacíos) |
-| `#/entrenamiento` | Entrenamiento (pendiente) |
-| `#/perfil` | Perfil (pendiente) |
+| `#/entrenamiento` | Entrenamiento: explorar, rutinas e historial (estados vacíos) |
+| `#/perfil` | Perfil: preferencias, privacidad, datos del dispositivo y licencias |
 | `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña |
 | `#/medidas/revisar` | Revisar y confirmar las medidas anotadas (no se guardan) |
 | `#/onboarding/1` … `#/onboarding/3` | Bienvenida (pantalla completa, sin barra inferior) |

@@ -111,6 +111,12 @@ Decisión del autor: aplazar la prueba de RA hasta tener una app prototipo, con 
 - **Comparar:** dos selectores de fecha deshabilitados, con la razón asociada ("Necesitas al menos dos registros para comparar") y un aviso de que solo se comparan registros reales, sin cuerpos hipotéticos ni predicciones.
 - Todo se genera a partir de `records = []`. Cuando exista la persistencia (v0.3.0), la lógica para un solo registro, huecos en los datos y periodos sin registros deberá tratarse sin inventar tendencias (sección 5.2).
 
+### 2026-12-08 — Entrenamiento y Perfil (iteración 2, paso 6)
+
+- **Entrenamiento:** pestañas Explorar, Mis rutinas e Historial (sección 9.4 de la guía). El buscador aparece deshabilitado con su razón; el catálogo se importará en la v0.7.0. No se muestran ejercicios, cifras ni imágenes: los recuentos deberán calcularse a partir de los datos importados (sección 9.1) y las imágenes y GIF de Gym visual no se usan sin autorización (sección 9.2). "Crear rutina" está deshabilitado con su explicación. Un aviso recuerda que el entrenamiento es complementario.
+- **Perfil:** el aviso genérico "en desarrollo" se reemplazó por secciones concretas: Tu perfil (no hay perfil guardado; enlace para configurarlo), Preferencias (unidades: solo sistema métrico; imperial deshabilitado con su razón), Privacidad y permisos, Datos de este dispositivo (bienvenida y borrado, sin cambios), Próximamente (objetivo personal opcional, recordatorios, exportar y borrar registros) y Acerca de (no es una herramienta médica; enlaces a las licencias de las fuentes, con la ruta base de Vite).
+- Correcciones tras la revisión: los enlaces a las licencias estaban dentro del texto (≈ 17 px de alto); WCAG lo admite como excepción, pero la guía pide áreas táctiles de 48 px, así que pasaron a botones de texto. Además, el paso añadió reglas globales para campos deshabilitados, el control segmentado y el estado vacío; la regresión de los pasos anteriores las cubrió.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -164,6 +170,10 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Un solo repintado por cambio tras entrar y salir varias veces | ✅ |
 | 2026-12-08 | Las tres pestañas a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra | ✅ |
 | 2026-12-08 | Repetición de las pruebas de los pasos 2, 3 y 4 (regresión) | ✅ |
+| 2026-12-08 | Entrenamiento: tres pestañas (también con teclado), buscador deshabilitado con etiqueta y razón, sin cifras ni ejercicios, sin recursos de Gym visual, "Crear rutina" deshabilitado con razón, historial vacío | ✅ |
+| 2026-12-08 | Perfil: seis secciones, sin el aviso genérico, IDs únicos, unidades métricas con imperial no seleccionable y su razón, "Configurar perfil local", licencias servidas (200, texto plano), borrado de datos y un solo *listener* | ✅ |
+| 2026-12-08 | Entrenamiento (tres pestañas) y Perfil a 320, 390, 430 y 1280 px con texto al 100 % y 200 %: sin desbordamiento, áreas táctiles ≥ 44 px, nada tapado por la barra | ✅ tras convertir los enlaces de licencias en botones de texto (la regresión del paso 2 los detectó) |
+| 2026-12-08 | Repetición de las pruebas de los pasos 2 a 5 (regresión) | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
