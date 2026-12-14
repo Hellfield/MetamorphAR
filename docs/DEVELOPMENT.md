@@ -191,6 +191,22 @@ Las medidas confirmadas se guardan en el navegador con IndexedDB nativo, sin lib
 - **Vistas asíncronas:** las vistas pintan su estructura y el `h1` de forma síncrona (el router mueve el foco ahí) y rellenan los datos al leer IndexedDB; antes de escribir comprueban que la vista siga activa.
 - Pendiente: exportar los datos, guardar el alias del perfil local, y repetir las pruebas en Edge de escritorio y en un teléfono.
 
+### 2026-12-14 — Visor 3D del avatar (v0.4.0)
+
+Mi cuerpo muestra el modelo base del avatar en 3D con Three.js. Plan aprobado por el autor antes de implementarlo; incluye versionar el script de las *shape keys* y sus notas, pero no los archivos de Blender.
+
+- **Modelo de origen:** `modelos app/MetamorphAR_avatar_base.glb` (avatar v0.2.0: mezcla neutra al 50 % de *Human Base Meshes* v1.4.1, CC0). Una malla con dos primitivas (piel y ojos), 13 102 vértices exportados, unos 23 300 triángulos y 14 *morph targets* (`chest`, `waist`, `hips`, `thighs`, `arms`, `weight` y `height`, cada uno `_plus` y `_minus`). Mide 1,66 m, con Y hacia arriba, los pies en 0 y el frente hacia +Z. Sin texturas, esqueleto ni animaciones. Pesa 3,8 MB, y más de la mitad son las normales de los *morph targets*.
+- **Carpeta `modelos app/`:** queda dentro del proyecto, pero git la ignora salvo `build_neutral_keys.py` (genera las *shape keys* en Blender) y `MetamorphAR_avatar_base_NOTAS.md`. Los `.blend` (unos 38 MB cada uno), el GLB sin optimizar y los respaldos no se suben.
+- **Optimización:** `npm run model:build` ejecuta gltfpack (`-cc -vp 16`): cuantiza los atributos (KHR_mesh_quantization), los comprime con meshopt (EXT_meshopt_compression) y elimina los datos sobrantes de complementos de Blender (`extras`) y las UV, que no se usan porque no hay texturas. Conserva los nombres de los *morph targets* (`extras.targetNames`). Resultado: 3,8 MB → 275 KB en `public/assets/models/metamorphar-avatar-base.glb`. Se descartó Draco porque no comprime los *morph targets* (3,4 MB en la prueba). Si en el futuro se añaden texturas, habrá que revisar las opciones para conservar las UV.
+- **Fidelidad comprobada:** se compararon en Node.js el GLB original y el optimizado (con `GLTFLoader` y `MeshoptDecoder` de Three.js): error máximo de posición de 0,5 mm en la malla base y de 0,03 mm en los desplazamientos de los 14 *morph targets*. Los 14 nombres llegan a `morphTargetDictionary`.
+- **Dependencias:** `three` 0.187.0 (MIT), cargado solo con `import()` dinámico al abrir la pestaña 3D: el fragmento ocupa 667 kB minificado (167 kB con gzip) e Inicio no lo descarga. `gltfpack` 1.3.0 (MIT) solo como dependencia de desarrollo; es WebAssembly, sin binarios nativos. `chunkSizeWarningLimit` en `vite.config.js` sube a 700 kB por ese fragmento.
+- **Módulo `src/modules/avatar3d.js`:** independiente de la interfaz (`createAvatarViewer(container)` → `ready`, `setView('front' | 'side' | 'back')`, `zoomIn`, `zoomOut`, `reset`, `getMorphTargetNames`, `dispose`). Cada visor tiene su propio *renderer*, así que podrá haber dos en Comparar (v0.6.0). Cámara de 30° encuadrada según la altura del modelo y el ancho disponible; `OrbitControls` sin desplazamiento, con zoom entre 0,5 y 1,6 veces la distancia de encuadre y ángulo vertical limitado. Luz neutra (hemisférica, principal frontal y contraluz para la vista de espalda) y un disco de suelo en el color secundario. Dibuja solo cuando algo cambia (patrón *render on demand* del manual de Three.js), limita el *pixel ratio* a 2, y `dispose` libera geometrías, materiales, el contexto WebGL (`forceContextLoss`) y el *canvas*.
+- **Mi cuerpo:** el *canvas* va sobre el marcador provisional, cuyas esquinas y fondo se conservan como marco; la silueta discontinua solo se ve mientras carga o si falla. El visor arranca la primera vez que el escenario es visible (`IntersectionObserver`), así que `#/mi-cuerpo/ra` no descarga Three.js hasta abrir la pestaña 3D. Estados: carga (con *spinner*), listo (anuncio oculto "Modelo 3D cargado."), error (aviso y botón Reintentar) y sin WebGL (aviso; botones e instrucciones ocultos; Three.js no se descarga). Los anuncios van en una región `role="status"` persistente.
+- **Accesibilidad:** el *canvas* tiene `role="img"` y una descripción. Además de arrastrar y pellizcar, hay botones Frente, Lado, Espalda, Acercar, Alejar y Restablecer, que son la alternativa de un solo toque a los gestos (WCAG 2.5.1 y 2.5.7). Con `prefers-reduced-motion` se desactivan la inercia y las transiciones animadas. La altura del escenario usa `vh` acotado en px y no `rem`, para que con el texto agrandado el *canvas*, que captura los arrastres, no ocupe casi toda la pantalla.
+- **Textos:** la insignia dice "Modelo base genérico", y Mi cuerpo, Inicio y la revisión de medidas aclaran que el modelo todavía no refleja las medidas. Perfil › Acerca de acredita Three.js, meshoptimizer y el origen del modelo.
+- **Fuera de alcance:** la deformación por medidas y su calibración (v0.5.0); todos los *morph targets* quedan en 0. Tampoco se toca la RA.
+- **Limitaciones:** el zoom se centra en la mitad del cuerpo (no hay desplazamiento lateral). En pantallas táctiles, arrastrar sobre el *canvas* gira el modelo en vez de desplazar la página; se puede desplazar tocando fuera del escenario. Las pruebas usaron WebGL por software (SwiftShader) en un entorno virtual; falta probar en Edge de escritorio y en un teléfono real (rendimiento, gestos táctiles y memoria).
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba no forman parte del repositorio.
@@ -269,6 +285,19 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-14 | Perfil: borrar todo elimina la base de datos y `localStorage` y lleva a la bienvenida; el flujo inicial guarda el primer registro y no guarda el alias | ✅ |
 | 2026-12-14 | IndexedDB no disponible (simulado): Inicio y el formulario lo indican; al confirmar, aviso `role="alert"`, botón reactivado y borrador conservado | ✅ |
 | 2026-12-14 | Inicio, Mi cuerpo, Progreso (Evolución e Historial), formulario y Perfil con datos a 320, 390 y 1280 px con texto al 100 % y 200 %: sin desbordamiento horizontal; sin errores de consola inesperados | ✅ 54/54 comprobaciones |
+| 2026-12-14 | v0.4.0 (Chrome headless con WebGL por software en un entorno virtual, sobre `vite preview`; pendiente repetir en Edge de escritorio y en un teléfono): `vite build` correcto; el fragmento de Three.js (167 kB gzip) se separa del principal | ✅ |
+| 2026-12-14 | Modelo optimizado frente al original: 14 *morph targets* con sus nombres; error ≤ 0,5 mm en la malla y ≤ 0,03 mm en los desplazamientos | ✅ |
+| 2026-12-14 | Inicio no descarga Three.js ni el GLB; Mi cuerpo carga el modelo una sola vez, habilita los botones y anuncia "Modelo 3D cargado." | ✅ |
+| 2026-12-14 | Frente, Lado y Espalda producen vistas distintas; Acercar y Alejar respetan los límites; Restablecer vuelve al encuadre inicial; arrastrar con el ratón gira y la rueda acerca | ✅ |
+| 2026-12-14 | 21 ciclos de entrar y salir de Mi cuerpo: un solo *canvas*, ninguno al salir; salir durante la carga no deja *canvas* | ✅ |
+| 2026-12-14 | `#/mi-cuerpo/ra`: el visor no arranca ni descarga el GLB hasta abrir la pestaña 3D | ✅ |
+| 2026-12-14 | Fallo de descarga del GLB (simulado): aviso de error y Reintentar; al reintentar carga el modelo y el botón se oculta | ✅ |
+| 2026-12-14 | Sin WebGL (`--disable-3d-apis`): aviso, botones deshabilitados, instrucciones ocultas y Three.js sin descargar | ✅ |
+| 2026-12-14 | `prefers-reduced-motion`: el cambio de vista es inmediato | ✅ |
+| 2026-12-14 | Mi cuerpo a 320, 390, 430 y 1280 px y con texto al 200 %: sin desbordamiento horizontal ni errores de consola (salvo avisos de rendimiento del propio WebGL por software al capturar pantalla) | ✅ |
+| 2026-12-14 | Compilación con `BASE_PATH=/MetamorphAR/`: el GLB y el fragmento de Three.js se piden bajo `/MetamorphAR/` y el modelo carga | ✅ |
+| 2026-12-14 | `npm run dev`: el visor carga y la galería `#/dev/componentes` sigue funcionando | ✅ |
+| 2026-12-14 | Perfil: los cuatro enlaces de licencias (Inter, Manrope, Three.js, meshoptimizer) responden 200; Inicio muestra el nuevo texto del avatar | ✅ (34/34 comprobaciones automáticas del visor en total) |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
