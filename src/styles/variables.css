@@ -17,6 +17,7 @@
   /* ---- Brand colors (guide 4.1) ---- */
   --color-primary: #249d8f;
   --color-primary-strong: #16796e;
+  --color-primary-hover: #11665d; /* hover/pressed for primary-strong fills (6.81:1 with white) */
   --color-secondary: #83c5be;
   --color-ar: #526fe5;
   --color-ar-strong: #4058c9; /* derived for contrast, not in the guide */
@@ -25,16 +26,19 @@
   --color-background: #f5f7fa;
   --color-surface: #ffffff;
   --color-text: #202c39;
-  --color-text-muted: #55626f; /* 6.24:1 on surface, 5.82:1 on background */
+  --color-surface-sunken: #eef2f6; /* recessed tiles and neutral notices inside cards */
+  --color-text-muted: #55626f; /* 6.24:1 on surface, 5.82:1 on background, 5.45:1 on sunken */
   --color-on-primary: #ffffff; /* use on --color-primary-strong */
 
   /* ---- Support colors (derived, not in the guide) ---- */
   --color-primary-soft: #e3f3f1; /* tinted fill: chips, selected states */
   --color-ar-soft: #eaeefc;
   --color-border: #8794a1; /* 3.10:1 on surface: input and control boundaries */
-  --color-border-subtle: #e1e6ec; /* decorative card dividers only */
+  --color-border-subtle: #e3e8ee; /* decorative card outlines and dividers only */
+  --color-border-control: #cbd3dc; /* outline of buttons that are already identified by their label */
   --color-error: #b3261e; /* form/system errors only, never to judge body data */
-  --color-focus: #4058c9;
+  /* Focus uses the brand action color: AR blue is reserved for 3D/AR features (guide 4.1) */
+  --color-focus: #16796e;
 
   /* ---- Typography ---- */
   --font-heading: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -55,6 +59,9 @@
   --weight-semibold: 600;
   --weight-bold: 700;
 
+  --tracking-tight: -0.02em; /* Manrope at heading sizes */
+  --tracking-snug: -0.01em;
+
   --leading-tight: 1.2;
   --leading-normal: 1.5;
 
@@ -72,6 +79,7 @@
   /* ---- Layout ---- */
   --page-gutter: clamp(1rem, 5vw, 1.5rem); /* 16-24px side margins */
   --content-max-width: 40rem; /* keeps the mobile layout readable on desktop */
+  --content-max-width-wide: 52rem; /* tablet / desktop, see responsive.css */
   --touch-target: 3rem; /* 48px minimum */
   --navbar-height: 4rem;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -86,9 +94,11 @@
   --radius-pill: 999px;
 
   /* ---- Shadows (soft, low contrast) ---- */
+  --shadow-xs: 0 1px 2px rgb(32 44 57 / 0.04);
   --shadow-sm: 0 1px 2px rgb(32 44 57 / 0.06), 0 1px 3px rgb(32 44 57 / 0.08);
   --shadow-md: 0 4px 12px rgb(32 44 57 / 0.08);
   --shadow-lg: 0 12px 32px rgb(32 44 57 / 0.12);
+  --shadow-nav: 0 -2px 12px rgb(32 44 57 / 0.06); /* bottom navigation, cast upwards */
 
   /* ---- Motion ---- */
   --duration-fast: 120ms;

@@ -2,7 +2,7 @@ import { pageHeader } from '../components/pageHeader.js'
 import { tabs, initTabs } from '../components/tabs.js'
 import { statList } from '../components/cards.js'
 import { notice } from '../components/notice.js'
-import { icon } from '../components/icons.js'
+import { avatarStage } from '../components/avatarStage.js'
 import { MEASUREMENTS } from '../services/anthropometry.js'
 import { checkArSupport, AR_SUPPORT_MESSAGES } from '../modules/augmentedReality.js'
 import { escapeHtml } from '../utils/html.js'
@@ -30,12 +30,10 @@ export function createBodyView(initialMode = '3d') {
       const panel3d = `
         <div class="stack">
           <section class="body-stage" aria-labelledby="body-stage-title">
-            <div class="body-stage__illustration" aria-hidden="true">
-              ${icon('body', 96)}
-            </div>
-            <span class="badge">Vista previa no disponible</span>
+            ${avatarStage()}
+            <span class="badge badge--ar">Vista previa no disponible</span>
             <h2 id="body-stage-title" class="card__title">Visor 3D en desarrollo</h2>
-            <p class="card__text">Cuando el modelo 3D esté listo, aquí podrás girarlo, acercarlo y verlo de frente, de lado y de espalda. Por ahora no se muestra ninguna representación.</p>
+            <p class="card__text">Cuando el modelo 3D esté listo, aquí podrás girarlo, acercarlo y verlo de frente, de lado y de espalda. La silueta es solo una referencia: todavía no representa tus medidas.</p>
           </section>
           ${notice({
             tone: 'info',

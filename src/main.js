@@ -8,6 +8,7 @@ import '@fontsource-variable/inter'
 import './styles/variables.css'
 import './styles/global.css'
 import './styles/components.css'
+import './styles/responsive.css'
 
 import { createRouter } from './router.js'
 import { createNavbar } from './components/navbar.js'

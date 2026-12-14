@@ -98,7 +98,8 @@ MetamorphAR/
     └── styles/
         ├── variables.css      Tokens de diseño (colores, tipografía, espaciado…)
         ├── global.css         Reset, tipografía base, foco, movimiento reducido
-        └── components.css     Estilos de componentes
+        ├── components.css     Estilos de componentes
+        └── responsive.css     Ajustes para tableta y escritorio (≥ 48em)
 ```
 
 Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla sin barra inferior, `layout: 'fullscreen'`. `render` puede devolver una función de limpieza que el router ejecuta antes de mostrar la siguiente vista (para liberar *listeners*, gráficas, *canvas* o sesiones de RA).
@@ -107,6 +108,7 @@ Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla s
 
 - Colores de marca: turquesa `#249D8F`, menta `#83C5BE` y azul tecnológico `#526FE5`, sobre fondo claro `#F5F7FA`.
 - Para texto y botones se usan variantes oscuras (`#16796E` y `#4058C9`), porque los colores de marca no alcanzan el contraste WCAG AA de 4.5:1 en texto normal. Detalles en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- El turquesa es el color de acción (botones, selección, foco). El azul `#526FE5` se reserva para lo relacionado con 3D y RA; los avisos informativos y las etiquetas de estado son neutros.
 - Tipografía: Manrope (títulos) e Inter (interfaz y números), servidas localmente.
 - Diseño *mobile-first* con referencia de 390 × 844 px, tamaños en `rem` (respetan el tamaño de texto del usuario), áreas táctiles de al menos 48 px y `prefers-reduced-motion`.
 

@@ -1,6 +1,6 @@
 import { pageHeader } from '../components/pageHeader.js'
 import { statList, shortcutCard } from '../components/cards.js'
-import { icon } from '../components/icons.js'
+import { avatarStage } from '../components/avatarStage.js'
 
 /*
  * Home: central hub (guide 5.2).
@@ -17,11 +17,11 @@ export default {
       ${pageHeader({ title: 'Hola', subtitle: 'Visualiza tu cambio, entiende tu evolución.' })}
 
       <section class="card avatar-card" aria-labelledby="avatar-title">
-        <div class="avatar-card__preview" aria-hidden="true">
-          ${icon('body', 72)}
+        <div class="avatar-card__preview">
+          ${avatarStage({ size: 'compact' })}
         </div>
         <div class="avatar-card__body">
-          <span class="badge">Vista previa no disponible</span>
+          <span class="badge badge--ar">Vista previa no disponible</span>
           <h2 id="avatar-title" class="card__title">Tu avatar 3D</h2>
           <p class="card__text">El modelo 3D aún no está implementado. Cuando lo esté, aquí verás tu representación más reciente.</p>
           <a class="button button--secondary" href="#/mi-cuerpo">Ir a Mi cuerpo</a>

@@ -149,6 +149,21 @@ Criterios de aceptación: 1–3 y 6–8 se comprobaron con pruebas automatizadas
 - **Ruta base:** el sitio vive en `/MetamorphAR/`. `vite.config.js` toma la base de la variable `BASE_PATH`, que solo define el flujo de publicación; en local sigue siendo `/`, así que los comandos y las pruebas locales no cambian. El enrutado por hash no necesita reescrituras en el servidor. En Git Bash (Windows), al definir `BASE_PATH` a mano hay que anteponer `MSYS_NO_PATHCONV=1`, porque Git Bash convierte `/MetamorphAR/` en una ruta de Windows.
 - La página publicada es pública para cualquiera con el enlace. La app no guarda ni envía datos personales; antes de pruebas con participantes sigue pendiente revisar consentimiento y protección de datos (sección 7 de la guía).
 
+### 2026-12-14 — Acabado visual (auditoría estética)
+
+A partir de una revisión de la estética contra la sección 4 de la guía, se refinó el acabado sin salir de la paleta, las fuentes ni el estilo claro y minimalista. Cambios:
+
+- **Azul de RA solo para 3D/RA.** Las etiquetas de estado (`.badge`) y los avisos informativos pasan a ser neutros; `.badge--ar` se usa solo en el avatar. El foco visible pasa del azul al turquesa oscuro `#16796E` (5.26:1 sobre blanco, 4.90:1 sobre el fondo).
+- **Escenario del avatar.** El marcador de posición de Inicio y Mi cuerpo es ahora una silueta genérica punteada dentro de esquinas de visor RA, con una base y una cinta de medición en la cintura (motivo del logo). Es decorativo (`aria-hidden`), no representa medidas y el texto lo aclara.
+- **Superficies.** Tarjetas con borde fino y sombra mínima en lugar de solo sombra; un fondo hundido (`--color-surface-sunken #EEF2F6`) para mosaicos de medidas, avisos neutros y botones deshabilitados, que ya no parecen botones con borde.
+- **Tipografía.** Títulos con interletrado negativo (Manrope), `h1` en 800 y valores de la revisión de medidas a 24 px (la guía pide 24–32 px para cifras).
+- **Formulario de medidas.** La leyenda de cada grupo quedaba montada sobre el borde de la tarjeta; ahora va dentro y las medidas se separan con divisores.
+- **Tokens.** Sin colores fijos fuera de `variables.css`: `--color-primary-hover`, `--shadow-nav`, `--color-border-control`, `--tracking-*`. Espaciado de la barra inferior en la escala de 4/8 px.
+- **`responsive.css`.** Creado (lo citaba `global.css` pero no existía). A partir de 48em: contenido más ancho, barra de navegación flotante y centrada, accesos en cuatro columnas y avatar junto a su descripción.
+- La menta `#83C5BE` se usa en la base del escenario y en los marcadores de listas.
+
+Contraste de las combinaciones nuevas: texto secundario sobre fondo hundido 5.55:1, `#4058C9` sobre `#EAEEFC` 5.25:1, `#16796E` sobre `#E3F3F1` 4.60:1, blanco sobre `#11665D` 6.81:1.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -213,6 +228,9 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Búsqueda de credenciales, archivos sensibles y medidas fijas en los archivos versionados | ✅ ninguno |
 | 2026-12-08 | Compilación con `BASE_PATH=/MetamorphAR/`: HTML, JS, CSS, fuentes y favicon bajo `/MetamorphAR/`; la compilación local sigue en `/` | ✅ (en Git Bash, tras desactivar la conversión de rutas) |
 | 2026-12-08 | Aceptación (27) y pruebas de los pasos 2 a 6 (154) sobre esa compilación servida en `http://localhost:4173/MetamorphAR/`, incluidos los enlaces a las licencias | ✅ 181/181 |
+| 2026-12-14 | Acabado visual (Chrome en Linux, entorno de Claude; pendiente repetir en el equipo de desarrollo): `vite build` correcto; 9 pantallas a 320, 390 y 1280 px sin desbordamiento horizontal ni errores de consola | ✅ |
+| 2026-12-14 | Acabado visual: 9 pantallas a 320 px con texto al 200 %, sin desbordamiento; controles visibles ≥ 44 px (los únicos menores son radios ocultos cuya etiqueta es el área táctil) | ✅ |
+| 2026-12-14 | Foco visible con teclado en el nuevo color turquesa | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

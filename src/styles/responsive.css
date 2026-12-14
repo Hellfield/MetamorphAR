@@ -1,0 +1,70 @@
+/*
+ * Breakpoints. The base styles are mobile-first (reference 390 x 844, guide 4.2);
+ * this file only widens the layout for tablets and desktop.
+ * Breakpoints are in em so they follow the user's text size.
+ */
+
+/* ---- Tablet / desktop (>= 768px at default text size) ---- */
+@media (min-width: 48em) {
+  .app-main {
+    max-width: var(--content-max-width-wide);
+    padding-top: calc(var(--space-10) + var(--safe-top));
+    /* The floating navigation needs more clearance than the docked one */
+    padding-bottom: calc(var(--navbar-height) + var(--safe-bottom) + var(--space-12));
+    gap: var(--space-8);
+  }
+
+  /* Bottom navigation becomes a floating, centered bar */
+  .navbar {
+    inset: auto auto calc(var(--space-4) + var(--safe-bottom)) 50%;
+    width: min(30rem, calc(100% - 2 * var(--page-gutter)));
+    padding: 0 var(--space-2);
+    transform: translateX(-50%);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shortcut-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Home: avatar stage beside its description */
+  .avatar-card {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .avatar-card__preview {
+    height: 100%;
+    border-bottom: 0;
+    border-right: 1px solid var(--color-border-subtle);
+  }
+
+  .avatar-card__preview .stage {
+    height: 100%;
+  }
+
+  .stage--full {
+    min-height: 26rem;
+  }
+
+  .stage--full .stage__figure {
+    height: 20rem;
+  }
+
+  .entry,
+  .onboarding,
+  .local-profile {
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+}
+
+/* The first-launch flow has no navigation bar to clear */
+@media (min-width: 48em) {
+  .app--fullscreen .app-main {
+    padding-bottom: calc(var(--space-8) + var(--safe-bottom));
+  }
+}

@@ -63,16 +63,20 @@ h4 {
   font-family: var(--font-heading);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-snug);
   overflow-wrap: break-word;
   hyphens: auto; /* uses lang="es" to hyphenate long words when they must wrap */
 }
 
 h1 {
   font-size: var(--text-3xl);
+  font-weight: 800;
+  letter-spacing: var(--tracking-tight);
 }
 
 h2 {
   font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
 }
 
 h3 {
@@ -87,6 +91,10 @@ h4 {
 
 p {
   overflow-wrap: break-word;
+}
+
+li::marker {
+  color: var(--color-primary);
 }
 
 small,
