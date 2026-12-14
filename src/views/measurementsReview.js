@@ -129,7 +129,7 @@ export function createReviewView(mode) {
             badge: 'En desarrollo',
             iconName: 'body',
             title: 'Tu primera representación',
-            text: 'El modelo 3D aún no está implementado, así que todavía no se genera una representación con estas medidas.',
+            text: 'El modelo 3D todavía no se ajusta a las medidas, así que por ahora estas no cambian tu avatar.',
           })
         : ''
 

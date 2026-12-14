@@ -499,6 +499,10 @@
     border-color var(--duration-fast) var(--easing-standard);
 }
 
+.button[hidden] {
+  display: none; /* .button sets display, which would override the attribute */
+}
+
 .button--primary {
   background: var(--color-primary-strong);
   color: var(--color-on-primary);
@@ -1332,6 +1336,81 @@
 .body-stage .card__text {
   max-width: 34ch;
   overflow-wrap: anywhere;
+}
+
+/* ---- 3D viewer (Mi cuerpo, see modules/avatar3d.js) ---- */
+/* The canvas sits on top of the provisional stage: the viewfinder corners and
+   gradient stay as the frame, and the dashed silhouette is shown only until
+   the model is ready (or when it cannot load). */
+.viewer {
+  position: relative;
+  width: 100%;
+}
+
+.viewer .stage {
+  /* Viewport-based, not rem: with enlarged text a rem height would make the
+     canvas (which captures touch drags) cover almost the whole screen. */
+  height: clamp(300px, 58vh, 560px);
+  min-height: 0;
+}
+
+.viewer__slot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-button);
+  overflow: hidden;
+}
+
+.viewer__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.viewer__canvas:active {
+  cursor: grabbing;
+}
+
+.viewer[data-state='ready'] .stage__figure {
+  visibility: hidden;
+}
+
+.viewer-toolbar {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.viewer-toolbar[hidden] {
+  display: none;
+}
+
+.viewer-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.viewer-toolbar__button {
+  flex: 1 1 auto; /* grows from its label width, so short labels never break */
+  max-width: 12rem;
+}
+
+.viewer-status {
+  width: 100%;
+  text-align: left;
+}
+
+.viewer-status__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .body-ar {

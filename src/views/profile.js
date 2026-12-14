@@ -28,6 +28,8 @@ export default {
   render(container) {
     const interLicenseHref = escapeHtml(publicUrl('licenses/Inter-OFL-1.1.txt'))
     const manropeLicenseHref = escapeHtml(publicUrl('licenses/Manrope-OFL-1.1.txt'))
+    const threeLicenseHref = escapeHtml(publicUrl('licenses/three.js-MIT.txt'))
+    const meshoptLicenseHref = escapeHtml(publicUrl('licenses/meshoptimizer-MIT.txt'))
 
     container.innerHTML = `
       ${pageHeader({ title: 'Perfil', subtitle: 'Tus datos, preferencias y privacidad.' })}
@@ -90,6 +92,11 @@ export default {
         <div class="button-row">
           <a class="button button--text" href="${interLicenseHref}">Licencia de Inter</a>
           <a class="button button--text" href="${manropeLicenseHref}">Licencia de Manrope</a>
+        </div>
+        <p class="card__text">El visor 3D usa Three.js y el decodificador de meshoptimizer, ambos bajo la licencia MIT. El modelo base del avatar deriva de Human Base Meshes de Blender Studio, de dominio público (CC0).</p>
+        <div class="button-row">
+          <a class="button button--text" href="${threeLicenseHref}">Licencia de Three.js</a>
+          <a class="button button--text" href="${meshoptLicenseHref}">Licencia de meshoptimizer</a>
         </div>
       </section>
     `

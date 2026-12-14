@@ -261,7 +261,7 @@ export default {
     const comparePanel = `
       <section class="card progress-compare" aria-labelledby="progress-compare-title">
         <h2 id="progress-compare-title" class="card__title">Comparar dos fechas</h2>
-        <p class="card__text">Elige dos registros para ver la diferencia entre sus medidas y, cuando exista el modelo 3D, sus avatares lado a lado con la misma perspectiva.</p>
+        <p class="card__text">Elige dos registros para ver la diferencia entre sus medidas y, cuando el modelo 3D refleje las medidas, sus avatares lado a lado con la misma perspectiva.</p>
         <div class="progress-compare__fields">
           <div class="field">
             <label class="field__label" for="compare-a">Primera fecha</label>

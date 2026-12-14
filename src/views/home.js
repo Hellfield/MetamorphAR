@@ -22,10 +22,10 @@ export default {
           ${avatarStage({ size: 'compact' })}
         </div>
         <div class="avatar-card__body">
-          <span class="badge badge--ar">Vista previa no disponible</span>
+          <span class="badge badge--ar">Modelo base genérico</span>
           <h2 id="avatar-title" class="card__title">Tu avatar 3D</h2>
-          <p class="card__text">El modelo 3D aún no está implementado. Cuando lo esté, aquí verás tu representación más reciente.</p>
-          <a class="button button--secondary" href="#/mi-cuerpo">Ir a Mi cuerpo</a>
+          <p class="card__text">Ya puedes ver y girar el modelo 3D base en Mi cuerpo. Todavía no refleja tus medidas; cuando lo haga, aquí verás tu representación más reciente.</p>
+          <a class="button button--secondary" href="#/mi-cuerpo">Ver en 3D</a>
         </div>
       </section>
 

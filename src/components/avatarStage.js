@@ -1,8 +1,10 @@
 /**
- * Provisional 3D stage: a dashed, generic silhouette inside an AR viewfinder.
- * It is a placeholder, not a representation of the user: the real avatar
- * (Three.js) will replace the SVG. Decorative only (aria-hidden); the
- * surrounding card carries the text that explains the state.
+ * 3D stage: a dashed, generic silhouette inside an AR viewfinder.
+ * It is a placeholder, not a representation of the user. In Mi cuerpo the
+ * Three.js canvas is laid over it (the corners and background stay as the
+ * frame, the silhouette shows only while loading or when 3D is unavailable);
+ * Home still shows it as is. Decorative only (aria-hidden); the surrounding
+ * card carries the text that explains the state.
  *
  * @param {object} [options]
  * @param {'compact' | 'full'} [options.size='full']
