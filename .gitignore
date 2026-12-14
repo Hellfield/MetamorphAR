@@ -37,3 +37,10 @@ desktop.ini
 # Keep real test data in /private; synthetic fixtures may live elsewhere.
 /private/
 *.personal.json
+
+# 3D model sources (Blender files, backups, unoptimized exports) stay local.
+# Only the generation script and its notes are versioned; the optimized GLB
+# that the app loads lives in public/assets/models/ (npm run model:build).
+/modelos app/*
+!/modelos app/build_neutral_keys.py
+!/modelos app/MetamorphAR_avatar_base_NOTAS.md
