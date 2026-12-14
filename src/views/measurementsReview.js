@@ -6,6 +6,13 @@ import {
   formatMeasurement,
   validateEntry,
 } from '../services/anthropometry.js'
+import { setButtonLoading } from '../components/button.js'
+import {
+  createRecord,
+  updateRecord,
+  RecordNotFoundError,
+} from '../services/measurementRecords.js'
+import { StorageError } from '../services/storage.js'
 import { setOnboardingCompleted } from '../services/preferences.js'
 import {
   getMeasurementDraft,
@@ -13,31 +20,35 @@ import {
   clearDrafts,
 } from '../state/drafts.js'
 import { escapeHtml } from '../utils/html.js'
+import { formatIsoDate } from '../utils/date.js'
+import { HISTORY_PATH } from './measurements.js'
 
-const dateFormat = new Intl.DateTimeFormat('es', { dateStyle: 'long' })
 const listFormat = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' })
 
 /**
- * Formats a YYYY-MM-DD date string in Spanish using a local Date object
- * so time-zone offsets never shift the calendar day.
- * @param {string} isoDate
+ * Spanish message for a failed save.
+ * @param {unknown} error
  * @returns {string}
  */
-function formatLocalIsoDate(isoDate) {
-  const [year, month, day] = isoDate.split('-').map(Number)
-  return dateFormat.format(new Date(year, month - 1, day))
+function saveErrorText(error) {
+  if (error instanceof RecordNotFoundError) {
+    return 'Este registro ya no existe; puede que se haya borrado en otra pestaña.'
+  }
+  if (error instanceof StorageError) {
+    return `${error.message} Tus datos siguen en el formulario.`
+  }
+  return 'Ocurrió un error inesperado. Tus datos siguen en el formulario.'
 }
 
 /**
- * Creates the measurement review view for either regular updates or the
- * initial local-profile setup flow. Confirming discards the in-memory draft
- * without saving it.
+ * Creates the measurement review view for new records, the initial
+ * local-profile setup and edits of a saved record (the draft carries its id).
+ * Confirming saves the record in IndexedDB on this device.
  *
  * @param {'update' | 'initial'} mode
  */
 export function createReviewView(mode) {
   const isInitial = mode === 'initial'
-  const formPath = isInitial ? '#/perfil-local/medidas' : '#/medidas'
 
   return {
     title: isInitial ? 'Revisar perfil' : 'Revisar medidas',
@@ -45,6 +56,13 @@ export function createReviewView(mode) {
     render(container) {
       const draft = getMeasurementDraft()
       const result = draft ? validateEntry(draft) : null
+      const recordId = !isInitial ? (draft?.recordId ?? null) : null
+      const isEdit = recordId !== null
+      const formPath = isInitial
+        ? '#/perfil-local/medidas'
+        : isEdit
+          ? `#/medidas/editar?id=${encodeURIComponent(recordId)}`
+          : '#/medidas'
 
       if (!result?.valid) {
         const emptyMarkup = `
@@ -80,7 +98,7 @@ export function createReviewView(mode) {
       rows.push(`
         <div class="review-list__row">
           <dt class="review-list__label">Fecha</dt>
-          <dd class="review-list__value">${escapeHtml(formatLocalIsoDate(recordedOn))}</dd>
+          <dd class="review-list__value">${escapeHtml(formatIsoDate(recordedOn))}</dd>
         </div>
       `)
 
@@ -117,7 +135,7 @@ export function createReviewView(mode) {
 
       const reviewMarkup = `
         ${pageHeader({
-          title: isInitial ? 'Revisa tu perfil' : 'Revisa tus medidas',
+          title: isInitial ? 'Revisa tu perfil' : isEdit ? 'Revisa los cambios' : 'Revisa tus medidas',
           subtitle: 'Comprueba que los datos sean correctos antes de confirmar.',
         })}
         <section class="card" aria-labelledby="review-data-title">
@@ -128,6 +146,7 @@ export function createReviewView(mode) {
           ${missingNotice}
         </section>
         ${representationEmptyState}
+        <div data-save-error></div>
         <div class="button-row">
           <a class="button button--secondary" href="${formPath}">Editar</a>
           <button class="button button--primary" type="button" data-confirm-measurements>Confirmar</button>
@@ -140,22 +159,55 @@ export function createReviewView(mode) {
 
       const confirmButton = container.querySelector('[data-confirm-measurements]')
 
-      function handleConfirm() {
+      const saveErrorSlot = container.querySelector('[data-save-error]')
+      let disposed = false
+      let saving = false
+
+      async function handleConfirm() {
+        if (saving) return
+        saving = true
+        setButtonLoading(confirmButton, true, 'Guardando…')
+        if (saveErrorSlot) saveErrorSlot.innerHTML = ''
+
+        try {
+          if (isEdit) {
+            await updateRecord(recordId, { recordedOn, measurements })
+          } else {
+            await createRecord({ recordedOn, measurements })
+          }
+        } catch (error) {
+          console.error('Could not save the measurement record:', error)
+          saving = false
+          if (disposed) return
+          setButtonLoading(confirmButton, false)
+          if (saveErrorSlot) {
+            saveErrorSlot.innerHTML = notice({
+              tone: 'error',
+              live: true,
+              title: 'No se pudo guardar',
+              text: saveErrorText(error),
+            })
+          }
+          confirmButton?.focus()
+          return
+        }
+
         clearDrafts()
         if (isInitial) {
           setOnboardingCompleted(true)
         }
+        if (disposed) return
 
         const confirmedMarkup = `
-          ${pageHeader({ title: 'Revisión terminada' })}
+          ${pageHeader({ title: isEdit ? 'Cambios guardados' : 'Medidas guardadas' })}
           ${notice({
-            tone: 'info',
+            tone: 'success',
             live: true,
-            title: 'Medidas no guardadas',
-            text: 'Este prototipo todavía no guarda medidas: los valores se descartaron. El guardado llegará en una próxima versión.',
+            text: `${isEdit ? 'El registro' : 'Tu registro'} del ${formatIsoDate(recordedOn)} quedó guardado en este dispositivo.`,
           })}
           <div class="button-row">
             <a class="button button--primary" href="#/inicio">Ir a Inicio</a>
+            <a class="button button--secondary" href="${HISTORY_PATH}">Ver historial</a>
           </div>
         `
 
@@ -173,6 +225,7 @@ export function createReviewView(mode) {
       confirmButton?.addEventListener('click', handleConfirm)
 
       return () => {
+        disposed = true
         confirmButton?.removeEventListener('click', handleConfirm)
       }
     },

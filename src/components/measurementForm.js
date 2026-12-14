@@ -1,12 +1,17 @@
 import {
   MEASUREMENT_GROUPS,
   MEASUREMENTS,
+  formatMeasurement,
   todayIsoDate,
   validateMeasurement,
   validateMeasurementDate,
 } from '../services/anthropometry.js'
 import { formField, setFieldError } from './formField.js'
 import { escapeHtml } from '../utils/html.js'
+import { formatIsoDate } from '../utils/date.js'
+
+/** Hint shown until the previous values have been read from storage. */
+const PREVIOUS_PENDING_HINT = 'Anterior: consultando…'
 
 const MEASUREMENTS_BY_KEY = new Map(
   MEASUREMENTS.map((definition) => [definition.key, definition]),
@@ -17,7 +22,8 @@ const MEASUREMENTS_BY_KEY = new Map(
  * collapsible how-to-measure guides.
  *
  * Empty fields represent "not measured on this date" and are never prefilled
- * with 0 or fabricated previous values.
+ * with 0 or fabricated previous values. Each field's hint shows the previous
+ * recorded value once `setPreviousHints` has been called.
  *
  * @param {{ draft?: { date?: string, values?: Record<string, string> } | null }} [options]
  * @returns {string} HTML
@@ -48,7 +54,7 @@ export function measurementFields({ draft = null } = {}) {
               label,
               type: 'decimal',
               unit,
-              hint: 'Anterior: sin registro',
+              hint: PREVIOUS_PENDING_HINT,
               value: draft?.values?.[key] ?? '',
             })}
             <details class="measure-guide">
@@ -170,4 +176,42 @@ export function bindLiveErrorClearing(form) {
     form.removeEventListener('input', handleFieldChange)
     form.removeEventListener('change', handleFieldChange)
   }
+}
+
+/**
+ * Text of the "previous value" hint for one measurement.
+ * @param {import('../services/anthropometry.js').MeasurementDefinition} definition
+ * @param {{ value: number, recordedOn: string } | null | undefined} previous
+ * @returns {string}
+ */
+export function previousHint({ unit }, previous) {
+  if (!previous) return 'Anterior: sin registro'
+  return `Anterior: ${formatMeasurement(previous.value)} ${unit} (${formatIsoDate(previous.recordedOn, 'medium')})`
+}
+
+/**
+ * Replaces the pending hints with the previous recorded value of each
+ * measurement, or "sin registro". Pass null when storage could not be read.
+ *
+ * @param {HTMLFormElement | null} form
+ * @param {Record<string, { value: number, recordedOn: string } | null> | null} previousByKey
+ */
+export function setPreviousHints(form, previousByKey) {
+  for (const definition of MEASUREMENTS) {
+    const hint = form?.querySelector(`#m-${definition.key}-hint`)
+    if (!hint) continue
+    hint.textContent = previousByKey
+      ? previousHint(definition, previousByKey[definition.key])
+      : 'Anterior: no disponible'
+  }
+}
+
+/**
+ * Raw form text for a stored value (Spanish decimal comma), so an edited
+ * record shows and validates exactly like typed input.
+ * @param {number | null} value
+ * @returns {string}
+ */
+export function valueToFieldText(value) {
+  return value === null ? '' : String(value).replace('.', ',')
 }

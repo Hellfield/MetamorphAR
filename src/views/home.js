@@ -1,18 +1,19 @@
 import { pageHeader } from '../components/pageHeader.js'
-import { statList, shortcutCard } from '../components/cards.js'
+import { shortcutCard } from '../components/cards.js'
 import { avatarStage } from '../components/avatarStage.js'
+import { loadSummary } from '../components/measurementSummary.js'
 
 /*
  * Home: central hub (guide 5.2).
- * v0.1.0 has no persistence, so there are no records: every value is shown
- * as "Sin registro". When storage exists (v0.3.0), pass the latest record here.
+ * The summary shows the latest saved value of weight, waist and hip, read
+ * from IndexedDB after the view renders.
  * The reminder card is omitted because reminders are not configurable yet.
  */
+const SUMMARY_KEYS = ['weightKg', 'waistCm', 'hipCm']
+
 export default {
   title: 'Inicio',
   render(container) {
-    const latestRecord = null // no measurement storage in v0.1.0
-
     container.innerHTML = `
       ${pageHeader({ title: 'Hola', subtitle: 'Visualiza tu cambio, entiende tu evolución.' })}
 
@@ -31,13 +32,9 @@ export default {
       <section class="card" aria-labelledby="summary-title">
         <div class="card__header">
           <h2 id="summary-title" class="card__title">Tus medidas</h2>
-          <p class="card__meta">Último registro: ${latestRecord ? latestRecord.date : 'ninguno todavía'}</p>
+          <p class="card__meta" data-summary-meta>Consultando tus registros…</p>
         </div>
-        ${statList([
-          { label: 'Peso', value: latestRecord?.weightKg, unit: 'kg' },
-          { label: 'Cintura', value: latestRecord?.waistCm, unit: 'cm' },
-          { label: 'Cadera', value: latestRecord?.hipCm, unit: 'cm' },
-        ])}
+        <div data-summary-stats></div>
       </section>
 
       <section aria-labelledby="shortcuts-title">
@@ -50,5 +47,11 @@ export default {
         </div>
       </section>
     `
+
+    return loadSummary(
+      container.querySelector('[data-summary-meta]'),
+      container.querySelector('[data-summary-stats]'),
+      SUMMARY_KEYS,
+    )
   },
 }

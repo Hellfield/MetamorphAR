@@ -1,19 +1,22 @@
 import { pageHeader } from '../components/pageHeader.js'
 import { segmentedControl } from '../components/choice.js'
+import { notice } from '../components/notice.js'
 import { clearPreferences } from '../services/preferences.js'
+import { deleteDatabase } from '../services/storage.js'
+import { clearDrafts } from '../state/drafts.js'
 import { escapeHtml } from '../utils/html.js'
 import { publicUrl } from '../utils/url.js'
 
 const PRIVACY_ITEMS = [
   'MetamorphAR no envía tus datos a ningún servidor.',
-  'Las medidas no se guardan en esta versión; cuando se guarden, será solo en este dispositivo.',
+  'Tus medidas se guardan solo en este navegador, en este dispositivo. No están cifradas: cualquiera con acceso a este navegador podría verlas.',
   'La app todavía no usa la cámara. Solo la pedirá para la realidad aumentada.',
 ]
 
 const UPCOMING_ITEMS = [
   'Objetivo personal opcional.',
   'Recordatorios para registrar tus medidas.',
-  'Exportar y borrar tus registros.',
+  'Exportar tus registros.',
 ]
 
 /**
@@ -60,8 +63,10 @@ export default {
 
       <section class="card profile-section" aria-labelledby="profile-device-data-title">
         <h2 id="profile-device-data-title" class="card__title">Datos de este dispositivo</h2>
-        <p class="card__text">Este dispositivo solo guarda que ya viste la bienvenida. No se guardan medidas ni datos personales.</p>
+        <p class="card__text">Este dispositivo guarda tus registros de medidas y que ya viste la bienvenida. Puedes revisar, editar o borrar cada registro en Progreso, pestaña Historial.</p>
+        <div role="status" data-clear-status></div>
         <div class="button-row">
+          <a class="button button--secondary" href="#/progreso?seccion=historial">Ver mis registros</a>
           <a class="button button--secondary" href="#/onboarding/1">Ver la bienvenida de nuevo</a>
           <button class="button button--secondary" type="button" data-clear-preferences>Borrar datos de este dispositivo</button>
         </div>
@@ -94,12 +99,32 @@ export default {
     imperialInput?.setAttribute('aria-describedby', 'units-reason')
 
     const clearButton = container.querySelector('[data-clear-preferences]')
+    const clearStatus = container.querySelector('[data-clear-status]')
+    let disposed = false
 
-    function handleClear() {
+    async function handleClear() {
       const confirmed = window.confirm(
-        '¿Borrar los datos de este dispositivo? Volverás a ver la bienvenida.',
+        '¿Borrar todos los datos de este dispositivo? Se borrarán tus registros de medidas y volverás a ver la bienvenida. Esta acción no se puede deshacer.',
       )
       if (!confirmed) return
+
+      if (clearButton) clearButton.disabled = true
+      try {
+        await deleteDatabase()
+      } catch (error) {
+        console.error('Could not delete the local database:', error)
+        if (disposed) return
+        if (clearButton) clearButton.disabled = false
+        if (clearStatus) {
+          clearStatus.innerHTML = notice({
+            tone: 'error',
+            text: 'No se pudieron borrar tus registros. Cierra otras pestañas de MetamorphAR e inténtalo de nuevo.',
+          })
+        }
+        return
+      }
+
+      clearDrafts()
       clearPreferences()
       window.location.hash = '#/onboarding/1'
     }
@@ -107,6 +132,7 @@ export default {
     clearButton?.addEventListener('click', handleClear)
 
     return () => {
+      disposed = true
       clearButton?.removeEventListener('click', handleClear)
     }
   },

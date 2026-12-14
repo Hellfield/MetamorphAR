@@ -1,7 +1,7 @@
 import { pageHeader } from '../components/pageHeader.js'
 import { tabs, initTabs } from '../components/tabs.js'
-import { statList } from '../components/cards.js'
 import { notice } from '../components/notice.js'
+import { loadSummary } from '../components/measurementSummary.js'
 import { avatarStage } from '../components/avatarStage.js'
 import { MEASUREMENTS } from '../services/anthropometry.js'
 import { checkArSupport, AR_SUPPORT_MESSAGES } from '../modules/augmentedReality.js'
@@ -15,9 +15,8 @@ const AR_REQUIREMENTS = [
 
 /**
  * Builds the "Mi cuerpo" view with 3D and augmented reality tabs.
- * Neither the 3D avatar nor AR sessions are implemented in this version,
- * and there is no measurement persistence yet (every value is shown as
- * "Sin registro").
+ * Neither the 3D avatar nor AR sessions are implemented in this version.
+ * The measurement panel shows the latest saved value of each measurement.
  *
  * @param {'3d' | 'ra'} [initialMode='3d']
  */
@@ -25,8 +24,6 @@ export function createBodyView(initialMode = '3d') {
   return {
     title: 'Mi cuerpo',
     render(container) {
-      const latestRecord = null // no measurement storage in this version
-
       const panel3d = `
         <div class="stack">
           <section class="body-stage" aria-labelledby="body-stage-title">
@@ -85,15 +82,9 @@ export function createBodyView(initialMode = '3d') {
         <section class="card" aria-labelledby="body-measures-title">
           <div class="card__header">
             <h2 id="body-measures-title" class="card__title">Tus medidas</h2>
-            <p class="card__meta">Último registro: ${latestRecord ? escapeHtml(latestRecord.date) : 'ninguno todavía'}</p>
+            <p class="card__meta" data-summary-meta>Consultando tus registros…</p>
           </div>
-          ${statList(
-            MEASUREMENTS.map(({ label, unit }) => ({
-              label: escapeHtml(label),
-              value: null,
-              unit: escapeHtml(unit),
-            })),
-          )}
+          <div data-summary-stats></div>
           <div class="button-row">
             <a class="button button--primary" href="#/medidas">Registrar medidas</a>
           </div>
@@ -110,8 +101,15 @@ export function createBodyView(initialMode = '3d') {
         arStatusSlot.innerHTML = notice({ tone, title, text })
       })
 
+      const cancelSummary = loadSummary(
+        container.querySelector('[data-summary-meta]'),
+        container.querySelector('[data-summary-stats]'),
+        MEASUREMENTS.map(({ key }) => key),
+      )
+
       return () => {
         disposed = true
+        cancelSummary()
         cleanupTabs()
       }
     },

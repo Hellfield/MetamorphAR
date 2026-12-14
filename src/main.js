@@ -22,7 +22,7 @@ import body, { bodyAr } from './views/body.js'
 import progress from './views/progress.js'
 import workouts from './views/workouts.js'
 import profile from './views/profile.js'
-import measurements, { initialMeasurements } from './views/measurements.js'
+import measurements, { initialMeasurements, editMeasurements } from './views/measurements.js'
 import measurementsReview, { initialReview } from './views/measurementsReview.js'
 import notFound from './views/notFound.js'
 
@@ -72,6 +72,7 @@ const routes = {
   '/perfil': profile,
   '/medidas': measurements, // action, not a tab: no nav item is marked active
   '/medidas/revisar': measurementsReview,
+  '/medidas/editar': editMeasurements, // reached from Progreso › Historial
 }
 
 async function startApp() {

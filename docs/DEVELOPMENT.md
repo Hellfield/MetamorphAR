@@ -175,9 +175,25 @@ El logotipo original (`Imagenes/`, PNG con degradados neón, violeta y brillos) 
 - El nombre usa contornos de Manrope ExtraBold convertidos a trazos, así que el SVG no depende de la fuente.
 - Las imágenes se cargan con `<img>` y `alt="MetamorphAR"`. Las rutas usan `publicUrl()` (`src/utils/url.js`, antes una función local de `profile.js`) para funcionar bajo `/MetamorphAR/` en GitHub Pages.
 
+### 2026-12-14 — Persistencia de medidas con IndexedDB (v0.3.0)
+
+Las medidas confirmadas se guardan en el navegador con IndexedDB nativo, sin librerías. Plan aprobado por el autor antes de implementarlo.
+
+- **Base de datos:** `metamorphar`, versión de esquema 1 (`DB_VERSION` en `src/services/storage.js`). Un almacén `measurementRecords` con `keyPath: 'id'` y un índice `recordedOn`. Las migraciones futuras se añaden como pasos `if (oldVersion < N)` en `upgrade`, de modo que cualquier versión antigua llegue a la actual. La conexión se cierra en `onversionchange` para no bloquear la actualización o el borrado desde otra pestaña.
+- **Registro (`schemaVersion: 1`):** `id` (aleatorio; `crypto.randomUUID` o, fuera de un contexto seguro, `crypto.getRandomValues`), `recordedOn` (`YYYY-MM-DD`, día local), `measurements` con las 7 claves en kg y cm (`null` si no se midió, nunca 0), `source: 'manual'`, `createdAt` y `updatedAt` (ISO 8601). No se guarda la versión de parámetros del avatar porque aún no existe (v0.4.0–v0.5.0).
+- **Sin arrastre de valores:** cada registro guarda solo lo medido ese día. `latestValues` combina registros únicamente para mostrar el último valor de cada medida; si viene de un registro anterior al último, Inicio y Mi cuerpo muestran su fecha ("Del 1 dic 2026").
+- **Flujo:** el formulario valida y deja un borrador en memoria; "Confirmar" en la revisión guarda (nuevo o edición). Si IndexedDB falla, se muestra "No se pudo guardar" con `role="alert"`, el botón se reactiva y el borrador se conserva. El flujo de medidas iniciales también guarda; el alias sigue sin guardarse.
+- **Edición:** `#/medidas/editar?id=…` reutiliza el formulario con los valores guardados (coma decimal). El borrador lleva `recordId`; un borrador de edición abandonado no se convierte en un registro nuevo. La edición conserva `id`, `source` y `createdAt` y actualiza `updatedAt`. El valor "Anterior" de cada campo excluye el propio registro y los posteriores a su fecha.
+- **Historial (Progreso):** registros del más reciente al más antiguo (por fecha y, el mismo día, por creación), con las medidas tomadas, las que faltan y botones Editar y Borrar con nombre accesible que incluye la fecha. Borrar pide confirmación, anuncia el resultado en una región `role="status"` persistente y mueve el foco al título del historial. `#/progreso?seccion=historial` abre esa pestaña.
+- **Evolución:** para la medida y el periodo elegidos muestra el primer y el último valor con su fecha y el cambio con signo, redondeado a un decimal; con 0 o 1 registros lo dice y no calcula cambio. Periodos contados hacia atrás desde hoy: semana (hoy y los 6 días anteriores), mes y trimestre (mismo día del mes, 1 o 3 meses antes) y todo. La gráfica queda para la v0.6.0.
+- **Comparar:** deshabilitado hasta la v0.6.0, con la razón asociada a los selectores.
+- **Perfil:** "Borrar datos de este dispositivo" elimina la base de datos completa (`indexedDB.deleteDatabase`) y después la preferencia de bienvenida; si falla, lo avisa y no borra nada más. El texto de privacidad aclara que IndexedDB no está cifrado.
+- **Vistas asíncronas:** las vistas pintan su estructura y el `h1` de forma síncrona (el router mueve el foco ahí) y rellenan los datos al leer IndexedDB; antes de escribir comprueban que la vista siga activa.
+- Pendiente: exportar los datos, guardar el alias del perfil local, y repetir las pruebas en Edge de escritorio y en un teléfono.
+
 ## Registro de pruebas
 
-Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
+Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba no forman parte del repositorio.
 
 | Fecha | Prueba | Resultado |
 |---|---|---|
@@ -243,6 +259,16 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-14 | Acabado visual: 9 pantallas a 320 px con texto al 200 %, sin desbordamiento; controles visibles ≥ 44 px (los únicos menores son radios ocultos cuya etiqueta es el área táctil) | ✅ |
 | 2026-12-14 | Foco visible con teclado en el nuevo color turquesa | ✅ |
 | 2026-12-14 | Logotipo: build con `BASE_PATH=/MetamorphAR/`; favicon y logo del splash reescritos a `/MetamorphAR/...` y los tres SVG copiados a `dist/brand/`. Splash (sin JavaScript), entrada y bienvenida a 390 px sin peticiones fallidas | ✅ (Chrome headless en un entorno virtual) |
+| 2026-12-14 | v0.3.0 (Chrome headless en un entorno virtual, sobre `vite preview`; pendiente repetir en Edge de escritorio): `vite build` correcto | ✅ |
+| 2026-12-14 | Guardar: registro con forma del esquema v1, valores en kg/cm, ausentes en `null` (no 0); `localStorage` solo con la preferencia de bienvenida; confirmación con foco en el `h1` y `role="status"` | ✅ |
+| 2026-12-14 | Tras recargar: Inicio y Mi cuerpo muestran el último valor de cada medida, con la fecha cuando viene de un registro anterior; "Sin registro" en las no medidas | ✅ |
+| 2026-12-14 | Formulario: "Anterior" muestra el valor previo con su fecha o "sin registro"; en edición excluye el propio registro | ✅ |
+| 2026-12-14 | Evolución: primer y último valor y cambio (−0,7 kg) con dos registros; mensaje sin cambio con uno; mensaje sin registros en la semana | ✅ |
+| 2026-12-14 | Historial: orden por fecha, medidas sin tomar, editar (precarga, "Editar" desde la revisión conserva lo escrito, mismo número de registros, `updatedAt` nuevo), id inexistente → estado vacío, edición abandonada no afecta a un registro nuevo | ✅ |
+| 2026-12-14 | Borrar: cancelar no cambia nada; confirmar borra solo ese registro, se anuncia y el foco va al título; un solo diálogo por clic tras entrar y salir varias veces | ✅ |
+| 2026-12-14 | Perfil: borrar todo elimina la base de datos y `localStorage` y lleva a la bienvenida; el flujo inicial guarda el primer registro y no guarda el alias | ✅ |
+| 2026-12-14 | IndexedDB no disponible (simulado): Inicio y el formulario lo indican; al confirmar, aviso `role="alert"`, botón reactivado y borrador conservado | ✅ |
+| 2026-12-14 | Inicio, Mi cuerpo, Progreso (Evolución e Historial), formulario y Perfil con datos a 320, 390 y 1280 px con texto al 100 % y 200 %: sin desbordamiento horizontal; sin errores de consola inesperados | ✅ 54/54 comprobaciones |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

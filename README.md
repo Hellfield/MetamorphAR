@@ -2,7 +2,7 @@
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
-> **Estado:** v0.1.0, prototipo web navegable: todas las pantallas principales existen con su estructura y sus estados vacíos. La versión todavía **no guarda medidas ni datos personales, no tiene modelo 3D ni RA** y no implementa autenticación. Lo único que se guarda en el dispositivo es si ya se completó la bienvenida. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
+> **Estado:** v0.3.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Todavía **no tiene modelo 3D, gráficas ni RA** y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
 MetamorphAR no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
@@ -33,7 +33,7 @@ BASE_PATH=/MetamorphAR/ npm run build     # en Git Bash, antepón MSYS_NO_PATHCO
 BASE_PATH=/MetamorphAR/ npm run preview   # http://localhost:4173/MetamorphAR/
 ```
 
-La página publicada es pública para cualquiera que tenga el enlace. La app no guarda ni envía datos personales.
+La página publicada es pública para cualquiera que tenga el enlace. La app no envía datos a ningún servidor: las medidas se guardan solo en el navegador de quien la usa.
 
 ## Alcance de esta iteración
 
@@ -41,16 +41,17 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 |---|---|
 | Proyecto Vite sin frameworks de UI | Catálogo de ejercicios, rutinas y sesiones (v0.7.0) |
 | Sistema de diseño: tokens, tipografía y componentes base | Población objetivo (edad) para ajustar los límites de validación |
-| Router por hash y barra inferior con 5 secciones | Persistencia local de medidas (IndexedDB) — v0.3.0 |
-| Pantalla de Inicio con resumen vacío y accesos rápidos | Cuentas reales (por definir) |
+| Router por hash y barra inferior con 5 secciones | Guardar el nombre o alias del perfil local |
+| Pantalla de Inicio con el último valor guardado de peso, cintura y cadera, y accesos rápidos | Cuentas reales (por definir) |
 | Estados "En desarrollo" y "Página no encontrada" | Modelo 3D (v0.4.0–v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
 | Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | |
 | Componentes de interacción: campos, chips, pestañas, avisos | |
-| Formulario de medidas (UI) con guía para medirse, validación, revisión y confirmación; también como medidas iniciales del perfil local. **No guarda nada.** | |
-| Mi cuerpo: selector 3D / RA, marcador 3D provisional, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel de medidas vacío | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
-| Progreso: pestañas Evolución, Historial y Comparar con selectores de periodo y medida y estados vacíos; sin gráficas ni datos inventados | Gráficas reales con Chart.js (v0.6.0) |
+| Formulario de medidas con guía para medirse, valor anterior, validación, revisión y confirmación; también como medidas iniciales del perfil local | |
+| Persistencia local de medidas con IndexedDB y esquema versionado (v0.3.0): guardar, historial, editar y borrar | |
+| Mi cuerpo: selector 3D / RA, marcador 3D provisional, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel con las 7 medidas guardadas | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
+| Progreso: Evolución (primer y último valor y cambio por periodo, sin gráfica), Historial (editar y borrar) y Comparar (deshabilitado) | Gráficas con Chart.js y comparación de fechas (v0.6.0) |
 | Entrenamiento: pestañas Explorar, Mis rutinas e Historial con estados vacíos; sin ejercicios ni imágenes | Unidades imperiales, objetivo personal, recordatorios y exportación de datos |
-| Perfil: perfil local, unidades (solo métrico), privacidad y permisos, datos del dispositivo, funciones próximas y licencias | |
+| Perfil: perfil local, unidades (solo métrico), privacidad y permisos, borrado de todos los datos del dispositivo, funciones próximas y licencias | |
 
 ## Rutas
 
@@ -59,11 +60,12 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 | `#/inicio` | Inicio (ruta por defecto) |
 | `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (marcador provisional) |
 | `#/mi-cuerpo/ra` | Mi cuerpo, pestaña de RA (compatibilidad; la RA aún no está implementada) |
-| `#/progreso` | Progreso: evolución, historial y comparación (estados vacíos) |
+| `#/progreso` | Progreso: evolución, historial y comparación; `?seccion=historial` abre el historial |
 | `#/entrenamiento` | Entrenamiento: explorar, rutinas e historial (estados vacíos) |
 | `#/perfil` | Perfil: preferencias, privacidad, datos del dispositivo y licencias |
 | `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña |
-| `#/medidas/revisar` | Revisar y confirmar las medidas anotadas (no se guardan) |
+| `#/medidas/revisar` | Revisar y guardar las medidas anotadas (nuevas o editadas) |
+| `#/medidas/editar?id=…` | Editar un registro guardado (desde el historial) |
 | `#/onboarding/1` … `#/onboarding/3` | Bienvenida (pantalla completa, sin barra inferior) |
 | `#/entrada` | Elegir cómo empezar: perfil local o explorar sin cuenta (pantalla completa) |
 | `#/perfil-local` | Configurar el perfil local; todavía no se guarda (pantalla completa) |
@@ -91,10 +93,10 @@ MetamorphAR/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
     ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
-    ├── services/              Preferencias de interfaz (localStorage) y definiciones y validación de medidas
+    ├── services/              IndexedDB (storage.js), registros de medidas, preferencias de interfaz (localStorage) y validación de medidas
     ├── state/                 Borradores temporales en memoria (formulario → revisión)
     ├── modules/               Módulos especializados (comprobación de compatibilidad con WebXR)
-    ├── utils/                 Utilidades (escape de HTML)
+    ├── utils/                 Utilidades (escape de HTML, fechas, URL)
     ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
         ├── variables.css      Tokens de diseño (colores, tipografía, espaciado…)
@@ -115,10 +117,11 @@ Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla s
 
 ## Privacidad
 
-Esta versión no guarda ni envía datos personales o medidas corporales. El perfil local pide un nombre o alias y el formulario pide medidas, pero ambos solo se conservan en memoria entre el formulario y la revisión, y se descartan al confirmar o al recargar la página. Solo se guarda en `localStorage` la preferencia `metamorphar:onboardingCompleted`, que se puede borrar desde Perfil. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
+Las medidas confirmadas se guardan en IndexedDB, solo en el navegador del dispositivo; la app no las envía a ningún servidor. IndexedDB no está cifrado: cualquiera con acceso a ese perfil del navegador puede leerlas. Cada registro se puede editar o borrar desde Progreso › Historial, y Perfil › "Borrar datos de este dispositivo" elimina la base de datos completa y la preferencia de bienvenida. El nombre o alias del perfil local todavía no se guarda: solo vive en memoria durante la configuración. En `localStorage` solo está la preferencia `metamorphar:onboardingCompleted`. Aún no hay exportación de datos. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
 
 ## Limitaciones conocidas
 
+- La persistencia (v0.3.0) se probó en Chrome *headless* dentro de un entorno virtual (Linux); falta repetirla en Edge de escritorio y en un teléfono. Si el navegador borra el almacenamiento del sitio (por ejemplo, por falta de espacio o al limpiar datos de navegación), los registros se pierden.
 - Solo se probó en Edge de escritorio, simulando tamaños de celular; no se ha probado en dispositivos físicos, con lectores de pantalla reales (NVDA, TalkBack) ni en Firefox o Safari.
 - No se ha probado la realidad aumentada en un dispositivo: la prueba quedó aplazada hasta tener una app prototipo y un teléfono compatible con ARCore.
 - Los límites de validación de las medidas son amplios y solo detectan errores de escritura; suponen población adulta, que aún no está definida.
