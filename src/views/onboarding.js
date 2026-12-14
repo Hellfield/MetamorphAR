@@ -1,6 +1,7 @@
 import { icon } from '../components/icons.js'
 import { isOnboardingCompleted } from '../services/preferences.js'
 import { escapeHtml } from '../utils/html.js'
+import { publicUrl } from '../utils/url.js'
 
 /** Ordered onboarding steps shown during the first-launch flow. */
 export const ONBOARDING_STEPS = [
@@ -51,7 +52,7 @@ export function createOnboardingStep(index) {
       container.innerHTML = `
         <div class="onboarding">
           <div class="onboarding__top">
-            <span class="onboarding__brand">MetamorphAR</span>
+            <img class="onboarding__brand" src="${escapeHtml(publicUrl('brand/metamorphar-horizontal.svg'))}" alt="MetamorphAR" width="930" height="208" />
             ${isLast ? '' : `<a class="button button--text onboarding__skip" href="#${exitPath}">Omitir</a>`}
           </div>
 

@@ -993,11 +993,9 @@
 }
 
 .onboarding__brand {
-  font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-  overflow-wrap: anywhere;
+  display: block;
+  width: auto;
+  height: 2rem;
 }
 
 .onboarding__skip {
@@ -1106,25 +1104,8 @@
 }
 
 .entry__logo {
-  width: 4rem;
-  height: 4rem;
-  max-width: 100%;
-}
-
-.entry__logo-bg {
-  fill: var(--color-primary-strong);
-}
-
-.entry__logo-mark {
-  fill: var(--color-on-primary);
-}
-
-.entry__wordmark {
-  font-family: var(--font-heading);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  color: var(--color-text);
-  overflow-wrap: anywhere;
+  width: min(9rem, 60%);
+  height: auto;
 }
 
 .entry__tagline {

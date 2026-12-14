@@ -164,6 +164,17 @@ A partir de una revisión de la estética contra la sección 4 de la guía, se r
 
 Contraste de las combinaciones nuevas: texto secundario sobre fondo hundido 5.55:1, `#4058C9` sobre `#EAEEFC` 5.25:1, `#16796E` sobre `#E3F3F1` 4.60:1, blanco sobre `#11665D` 6.81:1.
 
+### 2026-12-14 — Logotipo y favicon
+
+El logotipo original (`Imagenes/`, PNG con degradados neón, violeta y brillos) no seguía la paleta de la sección 4.1. Se decidió adaptar el logo a la guía y no al revés: se trazó una versión plana en SVG que conserva la idea (mariposa facetada, figura humana, cinta de medición en la cintura y esquinas de visor RA) con los colores de la guía y sin violeta.
+
+- `public/brand/metamorphar-vertical.svg`: splash (`index.html`) y pantalla de entrada.
+- `public/brand/metamorphar-horizontal.svg`: cabecera de la bienvenida.
+- `public/brand/metamorphar-isotipo.svg`: símbolo solo, para usos futuros (icono de la app móvil).
+- `public/favicon.svg`: versión simplificada para 16–48 px, sobre un cuadrado blanco redondeado para verse en pestañas oscuras.
+- El nombre usa contornos de Manrope ExtraBold convertidos a trazos, así que el SVG no depende de la fuente.
+- Las imágenes se cargan con `<img>` y `alt="MetamorphAR"`. Las rutas usan `publicUrl()` (`src/utils/url.js`, antes una función local de `profile.js`) para funcionar bajo `/MetamorphAR/` en GitHub Pages.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Los scripts de prueba no forman parte del repositorio.
@@ -228,9 +239,10 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-08 | Búsqueda de credenciales, archivos sensibles y medidas fijas en los archivos versionados | ✅ ninguno |
 | 2026-12-08 | Compilación con `BASE_PATH=/MetamorphAR/`: HTML, JS, CSS, fuentes y favicon bajo `/MetamorphAR/`; la compilación local sigue en `/` | ✅ (en Git Bash, tras desactivar la conversión de rutas) |
 | 2026-12-08 | Aceptación (27) y pruebas de los pasos 2 a 6 (154) sobre esa compilación servida en `http://localhost:4173/MetamorphAR/`, incluidos los enlaces a las licencias | ✅ 181/181 |
-| 2026-12-14 | Acabado visual (Chrome en Linux, entorno de Claude; pendiente repetir en el equipo de desarrollo): `vite build` correcto; 9 pantallas a 320, 390 y 1280 px sin desbordamiento horizontal ni errores de consola | ✅ |
+| 2026-12-14 | Acabado visual (Chrome headless en un entorno virtual; pendiente repetir en Edge de escritorio): `vite build` correcto; 9 pantallas a 320, 390 y 1280 px sin desbordamiento horizontal ni errores de consola | ✅ |
 | 2026-12-14 | Acabado visual: 9 pantallas a 320 px con texto al 200 %, sin desbordamiento; controles visibles ≥ 44 px (los únicos menores son radios ocultos cuya etiqueta es el área táctil) | ✅ |
 | 2026-12-14 | Foco visible con teclado en el nuevo color turquesa | ✅ |
+| 2026-12-14 | Logotipo: build con `BASE_PATH=/MetamorphAR/`; favicon y logo del splash reescritos a `/MetamorphAR/...` y los tres SVG copiados a `dist/brand/`. Splash (sin JavaScript), entrada y bienvenida a 390 px sin peticiones fallidas | ✅ (Chrome headless en un entorno virtual) |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

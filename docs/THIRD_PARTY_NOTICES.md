@@ -21,7 +21,8 @@ La OFL 1.1 permite usar, incluir y redistribuir las fuentes siempre que cada cop
 
 ## Recursos propios
 
-- Iconos de interfaz (`src/components/icons.js`) y favicon (`public/favicon.svg`): dibujados originalmente para MetamorphAR.
+- Iconos de interfaz (`src/components/icons.js`): dibujados originalmente para MetamorphAR.
+- Logotipo (`public/brand/`) y favicon (`public/favicon.svg`): versión plana del logotipo del proyecto, dibujada para MetamorphAR. El nombre usa contornos de la fuente Manrope (OFL 1.1, que no restringe su uso en logotipos ni gráficos).
 
 ## Recursos excluidos
 

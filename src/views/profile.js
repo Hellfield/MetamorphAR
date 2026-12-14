@@ -2,6 +2,7 @@ import { pageHeader } from '../components/pageHeader.js'
 import { segmentedControl } from '../components/choice.js'
 import { clearPreferences } from '../services/preferences.js'
 import { escapeHtml } from '../utils/html.js'
+import { publicUrl } from '../utils/url.js'
 
 const PRIVACY_ITEMS = [
   'MetamorphAR no envía tus datos a ningún servidor.',
@@ -16,27 +17,14 @@ const UPCOMING_ITEMS = [
 ]
 
 /**
- * Builds a static asset URL prefixed with Vite's configured base path so links
- * continue to resolve when deployed under a subdirectory.
- *
- * @param {string} relativePath
- * @returns {string}
- */
-function buildBaseUrl(relativePath) {
-  const rawBase = import.meta.env.BASE_URL ?? '/'
-  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
-  return `${normalizedBase}${relativePath.replace(/^\/+/, '')}`
-}
-
-/**
  * Profile view ("Perfil") showing local profile entry, unit preferences,
  * privacy statements, device data actions, upcoming capabilities and credits.
  */
 export default {
   title: 'Perfil',
   render(container) {
-    const interLicenseHref = escapeHtml(buildBaseUrl('licenses/Inter-OFL-1.1.txt'))
-    const manropeLicenseHref = escapeHtml(buildBaseUrl('licenses/Manrope-OFL-1.1.txt'))
+    const interLicenseHref = escapeHtml(publicUrl('licenses/Inter-OFL-1.1.txt'))
+    const manropeLicenseHref = escapeHtml(publicUrl('licenses/Manrope-OFL-1.1.txt'))
 
     container.innerHTML = `
       ${pageHeader({ title: 'Perfil', subtitle: 'Tus datos, preferencias y privacidad.' })}

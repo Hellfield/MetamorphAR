@@ -1,5 +1,7 @@
 import { notice } from '../components/notice.js'
 import { setOnboardingCompleted } from '../services/preferences.js'
+import { escapeHtml } from '../utils/html.js'
+import { publicUrl } from '../utils/url.js'
 
 const ACCOUNT_NOTICE_ID = 'entry-account-notice'
 
@@ -10,11 +12,7 @@ export default {
     container.innerHTML = `
       <div class="entry">
         <header class="entry__brand">
-          <svg class="entry__logo" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <rect class="entry__logo-bg" width="32" height="32" rx="8" />
-            <path class="entry__logo-mark" d="M8 23V9h2.6l5.4 8 5.4-8H24v14h-2.8v-9.3L16 21.2l-5.2-7.5V23z" />
-          </svg>
-          <p class="entry__wordmark">MetamorphAR</p>
+          <img class="entry__logo" src="${escapeHtml(publicUrl('brand/metamorphar-vertical.svg'))}" alt="MetamorphAR" width="528" height="548" />
           <p class="entry__tagline">Visualiza tu cambio, entiende tu evolución.</p>
         </header>
 

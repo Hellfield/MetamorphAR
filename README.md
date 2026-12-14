@@ -81,7 +81,8 @@ MetamorphAR/
 ├── vite.config.js             Ruta base (variable BASE_PATH para GitHub Pages)
 ├── .github/workflows/         Publicación automática en GitHub Pages
 ├── public/
-│   ├── favicon.svg            Icono provisional original
+│   ├── favicon.svg            Favicon (versión simplificada del logotipo)
+│   ├── brand/                 Logotipo en SVG (vertical, horizontal e isotipo)
 │   └── licenses/              Licencias de las fuentes (se publican con el build)
 ├── docs/
 │   ├── DEVELOPMENT.md         Decisiones técnicas y registro de pruebas
