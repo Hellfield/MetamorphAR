@@ -49,7 +49,7 @@ export const AVATAR_VIEWS = Object.freeze({
 })
 
 const FIELD_OF_VIEW = 30 // degrees, vertical; narrow to limit perspective distortion
-const FRAME_MARGIN = 1.15 // breathing room around the body when framed
+const FRAME_MARGIN = 1.25 // breathing room around the body when framed (keeps it inside the visor corners)
 const MIN_ZOOM = 0.5 // closest distance, as a fraction of the framing distance
 const MAX_ZOOM = 1.6 // farthest distance, as a fraction of the framing distance
 const ZOOM_STEP = 1.25 // factor applied by zoomIn/zoomOut
@@ -248,7 +248,11 @@ export function createAvatarViewer(container, options = {}) {
       return
     }
 
-    const box = new Box3().setFromObject(model)
+    // Measure the real vertices (precise = true). The loader pads each mesh's
+    // bounding box on every side by its largest morph target displacement (the
+    // height keys, about 21 cm), which left the feet floating above the floor
+    // disc and made the body look smaller than its frame.
+    const box = new Box3().setFromObject(model, true)
     const size = box.getSize(new Vector3())
     const center = box.getCenter(new Vector3())
     modelHeight = size.y
