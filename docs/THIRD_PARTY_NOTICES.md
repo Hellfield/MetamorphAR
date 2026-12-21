@@ -32,6 +32,8 @@ La licencia MIT también exige conservar el aviso de copyright en las copias. El
 
 - Iconos de interfaz (`src/components/icons.js`): dibujados originalmente para MetamorphAR.
 - Logotipo (`public/brand/`) y favicon (`public/favicon.svg`): versión plana del logotipo del proyecto, dibujada para MetamorphAR. El nombre usa contornos de la fuente Manrope (OFL 1.1, que no restringe su uso en logotipos ni gráficos).
+- Facetas de las portadas (`src/assets/facetas.svg`), cinta métrica (CSS) e ilustraciones de la bienvenida (SVG en `src/views/onboarding.js` y `src/components/avatarStage.js`): dibujadas para MetamorphAR a partir de los recursos gráficos del manual de marca.
+- Imagen del modelo base en Inicio (`src/assets/avatar-base-frente.webp`): render propio, hecho con el visor de la app, del modelo base del avatar, que deriva de *Human Base Meshes* (CC0 1.0, ver arriba).
 
 ## Recursos excluidos
 
