@@ -32,7 +32,7 @@ export default {
     const meshoptLicenseHref = escapeHtml(publicUrl('licenses/meshoptimizer-MIT.txt'))
 
     container.innerHTML = `
-      ${pageHeader({ title: 'Perfil', subtitle: 'Tus datos, preferencias y privacidad.' })}
+      ${pageHeader({ title: 'Perfil', subtitle: 'Tus datos, preferencias y privacidad.', tape: true })}
 
       <section class="card profile-section" aria-labelledby="profile-account-title">
         <h2 id="profile-account-title" class="card__title">Tu perfil</h2>

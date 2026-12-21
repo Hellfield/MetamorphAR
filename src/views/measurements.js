@@ -106,7 +106,7 @@ export function createMeasurementsView(mode) {
       // the form goes into the slot (in edit mode, after the record loads).
       const content = `
         ${topBack}
-        ${pageHeader(headers[mode])}
+        ${pageHeader({ ...headers[mode], tape: true })}
         <div class="stack" data-form-slot></div>
       `
       container.innerHTML = isInitial ? `<div class="local-profile">${content}</div>` : content

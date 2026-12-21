@@ -58,7 +58,7 @@ export default {
     })
 
     container.innerHTML = `
-      ${pageHeader({ title: 'Entrenamiento', subtitle: 'Ejercicios, rutinas e historial de sesiones.' })}
+      ${pageHeader({ title: 'Entrenamiento', subtitle: 'Ejercicios, rutinas e historial de sesiones.', tape: true })}
 
       ${tabs({
         id: 'workouts-view',

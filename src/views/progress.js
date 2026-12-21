@@ -287,7 +287,7 @@ export default {
     const requestedTab = hashParam('seccion')
 
     container.innerHTML = `
-      ${pageHeader({ title: 'Progreso', subtitle: 'Tu historial y la evolución de tus medidas.' })}
+      ${pageHeader({ title: 'Progreso', subtitle: 'Tu historial y la evolución de tus medidas.', tape: true })}
 
       ${tabs({
         id: 'progress-view',
