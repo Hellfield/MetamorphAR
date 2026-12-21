@@ -1,4 +1,4 @@
-import { icon } from '../components/icons.js'
+import { avatarModel, avatarVisor } from '../components/avatarStage.js'
 import { isOnboardingCompleted } from '../services/preferences.js'
 import { escapeHtml } from '../utils/html.js'
 import { publicUrl } from '../utils/url.js'
@@ -6,24 +6,59 @@ import { publicUrl } from '../utils/url.js'
 /** Ordered onboarding steps shown during the first-launch flow. */
 export const ONBOARDING_STEPS = [
   {
-    icon: 'body',
+    art: 'model',
     tone: 'primary',
     title: 'Conoce tu cuerpo',
     text: 'Registra tu peso, tu estatura y tus circunferencias en un solo lugar, con indicaciones para medirte.',
   },
   {
-    icon: 'ar',
+    art: 'visor',
     tone: 'ar',
     title: 'Visualiza tu evolución',
     text: 'Observa tus medidas en un modelo 3D y, si tu dispositivo lo permite, en realidad aumentada.',
   },
   {
-    icon: 'progress',
+    art: 'records',
     tone: 'primary',
     title: 'Avanza a tu ritmo',
     text: 'Consulta tu historial cuando quieras, sin metas impuestas ni juicios sobre tu cuerpo.',
   },
 ]
+
+/**
+ * Records at your own pace: pins of the same height, irregularly spaced along a
+ * measuring tape (minor tick every 4 units, a major one every 5). Equal heights
+ * on purpose: the step promises no goals and no judgements.
+ * @returns {string} SVG
+ */
+function recordsArt() {
+  const baseline = 84
+  let minor = ''
+  let major = ''
+  for (let index = 0; index < 34; index++) {
+    const x = 10 + index * 6
+    if (index % 5 === 0) major += `M${x} ${baseline}V${baseline - 14}`
+    else minor += `M${x} ${baseline}V${baseline - 8}`
+  }
+  const pins = [46, 100, 178]
+    .map((x) => `<path class="onboarding__pin-stem" d="M${x} ${baseline}V49" /><circle class="onboarding__pin" cx="${x}" cy="40" r="9" />`)
+    .join('')
+  return `
+    <svg class="onboarding__records" viewBox="0 0 220 120" focusable="false">
+      <path class="onboarding__tape" d="M10 ${baseline}H210" />
+      <path class="onboarding__ticks" d="${minor}" />
+      <path class="onboarding__ticks onboarding__ticks--major" d="${major}" />
+      ${pins}
+    </svg>
+  `
+}
+
+/** Decorative illustration of a step (brand graphic elements, one per step). */
+function stepArt(art) {
+  if (art === 'model') return avatarModel({ animate: true })
+  if (art === 'visor') return avatarVisor()
+  return recordsArt()
+}
 
 /**
  * Builds a fullscreen view for a single onboarding step (0-based index).
@@ -44,10 +79,6 @@ export function createOnboardingStep(index) {
       const exitPath = isOnboardingCompleted() ? '/inicio' : '/entrada'
       const nextHref = isLast ? `#${exitPath}` : `#/onboarding/${stepNumber + 1}`
       const nextLabel = isLast ? 'Empezar' : 'Siguiente'
-      const illustrationClass =
-        step.tone === 'ar'
-          ? 'onboarding__illustration onboarding__illustration--ar'
-          : 'onboarding__illustration'
 
       container.innerHTML = `
         <div class="onboarding">
@@ -57,8 +88,8 @@ export function createOnboardingStep(index) {
           </div>
 
           <section class="onboarding__body">
-            <div class="${illustrationClass}" aria-hidden="true">
-              ${icon(step.icon, 96)}
+            <div class="onboarding__art onboarding__art--${step.tone}" aria-hidden="true">
+              ${stepArt(step.art)}
             </div>
             <h1 class="onboarding__title">${escapeHtml(step.title)}</h1>
             <p class="onboarding__text">${escapeHtml(step.text)}</p>

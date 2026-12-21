@@ -1200,32 +1200,76 @@
   text-align: center;
 }
 
-.onboarding__illustration {
+/* Step illustrations: the brand's graphic elements on a soft disc
+   (Menta suave; Azul suave for the 3D/AR step). Sizes are fractions of the
+   square box so they also fit with enlarged text. */
+.onboarding__art {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: min(10rem, 100%);
+  /* Shrinks on short screens so the step still fits without scrolling */
+  width: min(15rem, 100%, 33vh);
+  width: min(15rem, 100%, 33svh);
   aspect-ratio: 1;
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.onboarding__art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8%;
   border-radius: var(--radius-pill);
   background: var(--color-primary-soft);
-  color: var(--color-primary-strong);
-  /* Thin outer orbit instead of a heavy border */
-  outline: 1px solid var(--color-secondary);
-  outline-offset: var(--space-3);
 }
 
-.onboarding__illustration {
-  margin-block: var(--space-4) var(--space-3);
-}
-
-.onboarding__illustration--ar {
+.onboarding__art--ar::before {
   background: var(--color-ar-soft);
-  color: var(--color-ar-strong);
-  outline-color: var(--color-ar);
 }
 
-.onboarding__illustration .icon {
-  width: 60%;
-  height: 60%;
+.onboarding__art > .avatar-model {
+  width: 43.5%;
+  height: auto;
+}
+
+.onboarding__records {
+  width: 87%;
+  height: auto;
+  overflow: visible;
+}
+
+.onboarding__tape,
+.onboarding__ticks,
+.onboarding__pin-stem {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.onboarding__tape {
+  stroke: var(--color-secondary);
+  stroke-width: 2;
+}
+
+.onboarding__ticks {
+  stroke: var(--color-secondary);
+  stroke-width: 1.5;
+}
+
+.onboarding__ticks--major {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.onboarding__pin-stem {
+  stroke: var(--color-primary-strong);
+  stroke-width: 2.5;
+}
+
+.onboarding__pin {
+  fill: var(--color-surface);
+  stroke: var(--color-primary-strong);
+  stroke-width: 3;
 }
 
 .onboarding__title {
@@ -1268,7 +1312,7 @@
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--color-border);
+  background: var(--color-border-control); /* decorative: "Paso n de 3" carries the position */
 }
 
 .onboarding__dot--current {
