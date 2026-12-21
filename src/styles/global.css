@@ -126,6 +126,17 @@ a {
   outline: none;
 }
 
+/* ---- Browser surfaces in the brand palette ---- */
+::selection {
+  background: var(--color-secondary); /* Grafito on Menta: 7.22:1 */
+  color: var(--color-text);
+}
+
+input,
+textarea {
+  caret-color: var(--color-primary-strong);
+}
+
 /* ---- Utilities ---- */
 /* Hide visually but keep available to screen readers */
 .visually-hidden {

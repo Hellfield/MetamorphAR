@@ -136,7 +136,8 @@
 
 /* ---- Section title (inside a view) ---- */
 .section-title {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-snug);
   margin-bottom: var(--space-3);
 }
@@ -150,7 +151,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
 }
 
 .card__header {
@@ -158,8 +159,11 @@
   gap: var(--space-1);
 }
 
+/* Brand manual "subtítulo": Manrope SemiBold 18-20px, tracking -1% */
 .card__title {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-snug);
 }
 
 .card__text,
@@ -308,7 +312,7 @@
   align-content: start;
   gap: var(--space-1);
   padding: var(--space-3);
-  background: var(--color-surface-sunken);
+  background: var(--color-background);
   border-radius: var(--radius-button);
 }
 
@@ -368,7 +372,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
   color: var(--color-text);
   text-decoration: none;
   transition:
@@ -378,7 +382,7 @@
 
 .shortcut:hover {
   border-color: var(--color-border-control);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card-raised);
 }
 
 .shortcut__icon {
@@ -424,7 +428,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
 }
 
 .empty-state__icon {
@@ -1320,7 +1324,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
 }
 
 .body-stage .stage {
