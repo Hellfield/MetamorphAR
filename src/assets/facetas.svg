@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <!-- Facetas: triangles taken from the logo wings (brand manual, graphic elements).
+       One colour family only: Menta, Turquesa and white highlights. Decorative. -->
+  <polygon points="196,0 128,58 214,92" fill="#83C5BE" fill-opacity="0.42"/>
+  <polygon points="196,0 214,92 320,0" fill="#83C5BE" fill-opacity="0.26"/>
+  <polygon points="320,0 214,92 320,70" fill="#249D8F" fill-opacity="0.16"/>
+  <polygon points="214,92 320,70 282,168" fill="#83C5BE" fill-opacity="0.34"/>
+  <polygon points="128,58 214,92 176,176" fill="#FFFFFF" fill-opacity="0.6"/>
+  <polygon points="214,92 282,168 176,176" fill="#249D8F" fill-opacity="0.1"/>
+  <polygon points="320,70 320,200 282,168" fill="#83C5BE" fill-opacity="0.2"/>
+  <polygon points="282,168 320,200 238,240" fill="#249D8F" fill-opacity="0.14"/>
+  <polygon points="176,176 282,168 238,240" fill="#83C5BE" fill-opacity="0.16"/>
+</svg>

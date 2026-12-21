@@ -29,6 +29,36 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  /* Brand cover: a rounded panel inside the content column instead of a
+     full-bleed band; as wide as the cards, so the first card no longer overlaps it */
+  .cover {
+    margin: 0;
+    padding: var(--space-8);
+    border-radius: var(--radius-card);
+  }
+
+  .page-header.cover + .card {
+    margin-top: 0;
+  }
+
+  .cover:not(.cover--centered)::before {
+    top: -1rem;
+    right: -2rem;
+    width: 22rem;
+  }
+
+  .cover--centered {
+    padding-bottom: var(--space-8);
+  }
+
+  .cover--centered::before {
+    right: -2rem;
+  }
+
+  .cover--centered::after {
+    left: -2rem;
+  }
+
   /* Home: avatar stage beside its description */
   .avatar-card {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -43,6 +73,10 @@
 
   .avatar-card__preview .stage {
     height: 100%;
+  }
+
+  .avatar-card .avatar-model {
+    height: 15rem;
   }
 
   .stage--full {

@@ -1,12 +1,24 @@
+import { escapeHtml } from '../utils/html.js'
+import { publicUrl } from '../utils/url.js'
+
 /**
  * Page header with the view's main heading (h1) and optional subtitle.
  * The router focuses this h1 after navigation.
- * @param {{ title: string, subtitle?: string }} options
+ *
+ * Brand accents (brand manual, graphic elements; one per screen):
+ * - `cover`: Menta suave band with facets and the 32px horizontal logo (Home).
+ * - `tape`: measuring tape under the title (main sections and the measuring flow).
+ *
+ * @param {{ title: string, subtitle?: string, cover?: boolean, tape?: boolean }} options
  * @returns {string} HTML
  */
-export function pageHeader({ title, subtitle }) {
+export function pageHeader({ title, subtitle, cover = false, tape = false }) {
+  const classes = ['page-header']
+  if (cover) classes.push('cover')
+  else if (tape) classes.push('page-header--tape')
   return `
-    <header class="page-header">
+    <header class="${classes.join(' ')}">
+      ${cover ? `<img class="cover__logo" src="${escapeHtml(publicUrl('brand/metamorphar-horizontal.svg'))}" alt="MetamorphAR" width="930" height="208" />` : ''}
       <h1 class="page-header__title">${title}</h1>
       ${subtitle ? `<p class="page-header__subtitle">${subtitle}</p>` : ''}
     </header>

@@ -58,6 +58,59 @@
   color: var(--color-text-muted);
 }
 
+/* ---- Brand cover (Home header, entry) ---- */
+/* Full-bleed Menta suave band with facets taken from the logo wings (brand
+   manual: "fondos de portadas"). Becomes a rounded panel on wide screens
+   (responsive.css). The negative margins cancel the .app-main padding. */
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: calc(-1 * (var(--space-6) + var(--safe-top)));
+  margin-inline: calc(-1 * (var(--page-gutter) + var(--safe-left))) calc(-1 * (var(--page-gutter) + var(--safe-right)));
+  padding: calc(var(--space-5) + var(--safe-top)) calc(var(--page-gutter) + var(--safe-right)) var(--space-12)
+    calc(var(--page-gutter) + var(--safe-left));
+  background: var(--color-primary-soft);
+}
+
+.cover::before,
+.cover--centered::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -0.5rem;
+  right: -3.5rem;
+  width: 17rem;
+  aspect-ratio: 4 / 3;
+  background: url('../assets/facetas.svg') no-repeat center / contain;
+  pointer-events: none;
+}
+
+.cover__logo {
+  display: block;
+  width: auto;
+  height: 2rem; /* 32px: brand manual, logo in headers */
+  margin-bottom: var(--space-6);
+}
+
+/* The first card rises over the lower edge of the band */
+.page-header.cover + .card {
+  position: relative;
+  margin-top: calc(-1 * var(--space-12));
+}
+
+/* Centred cover (entry): facets on both sides */
+.cover--centered {
+  padding-top: calc(var(--space-10) + var(--safe-top));
+  padding-bottom: var(--space-8);
+}
+
+.cover--centered::after {
+  right: auto;
+  left: -4rem;
+  transform: scaleX(-1);
+}
+
 /* ---- Bottom navigation ---- */
 .navbar {
   position: fixed;
@@ -183,9 +236,10 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-/* ---- Avatar stage (provisional 3D placeholder, see avatarStage.js) ---- */
-/* AR viewfinder corners + floor + waist measuring ring: the one branded
-   element of the UI. AR blue is used here because this is the 3D/AR area. */
+/* ---- Avatar stage (see avatarStage.js) ---- */
+/* AR viewfinder corners (the brand's "visor") around the 3D area: AR blue is
+   used here because this is the 3D/AR area. Holds either the dashed
+   placeholder (Mi cuerpo, while the viewer loads) or the base model image (Home). */
 .stage {
   --stage-inset: var(--space-4);
   --stage-corner: 1.5rem;
@@ -285,6 +339,87 @@
 
 .stage__ticks {
   stroke-width: 1.5px;
+}
+
+.stage--model {
+  min-height: 16rem;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+/* ---- Base model image with its waist ring (see avatarStage.js) ---- */
+.avatar-model {
+  position: relative;
+  isolation: isolate;
+  height: 13.5rem;
+  aspect-ratio: 428 / 816;
+}
+
+.avatar-model__image {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-model__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.avatar-model__layer--front {
+  z-index: 2;
+}
+
+/* Soft floor, like the disc of the 3D viewer */
+.avatar-model__floor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120%;
+  aspect-ratio: 8 / 1;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  opacity: 0.5;
+  transform: translate(-50%, 50%);
+}
+
+/* Stroke widths in image units, so the ring scales with the figure */
+.avatar-model__ring,
+.avatar-model__ticks {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+}
+
+.avatar-model__ring {
+  stroke-width: 11;
+}
+
+.avatar-model__ring--back {
+  opacity: 0.4;
+}
+
+.avatar-model__ticks {
+  stroke-width: 6;
+}
+
+/* The model framed by the viewfinder corners only (onboarding) */
+.avatar-visor {
+  --stage-inset: 0px;
+  --stage-corner: 1.75rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70%;
+  aspect-ratio: 3 / 4;
+}
+
+.avatar-visor .avatar-model {
+  width: 60%;
+  height: auto;
 }
 
 .avatar-card__body {
@@ -392,8 +527,8 @@
   height: 2.5rem;
   margin-bottom: var(--space-2);
   border-radius: var(--radius-button);
-  background: var(--color-surface-sunken);
-  color: var(--color-text);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
 }
 
 .shortcut__title {
@@ -406,9 +541,25 @@
   font-size: var(--text-sm);
 }
 
+/* The main action of Home owns the deep turquoise (one per screen) */
+.shortcut--primary {
+  background: var(--color-primary-strong);
+  border-color: var(--color-primary-strong);
+  color: var(--color-on-primary);
+}
+
+.shortcut--primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
 .shortcut--primary .shortcut__icon {
-  background: var(--color-primary-soft);
-  color: var(--color-primary-strong);
+  background: rgb(255 255 255 / 0.16);
+  color: var(--color-on-primary);
+}
+
+.shortcut--primary .shortcut__text {
+  color: var(--color-primary-soft); /* 4.60:1 on --color-primary-strong */
 }
 
 .shortcut--ar .shortcut__icon {

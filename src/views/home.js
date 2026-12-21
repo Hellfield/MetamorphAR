@@ -1,6 +1,6 @@
 import { pageHeader } from '../components/pageHeader.js'
 import { shortcutCard } from '../components/cards.js'
-import { avatarStage } from '../components/avatarStage.js'
+import { avatarPreviewStage } from '../components/avatarStage.js'
 import { loadSummary } from '../components/measurementSummary.js'
 
 /*
@@ -11,15 +11,22 @@ import { loadSummary } from '../components/measurementSummary.js'
  */
 const SUMMARY_KEYS = ['weightKg', 'waistCm', 'hipCm']
 
+// The waist ring draws itself in only on the first visit of a session:
+// Home is seen often, so later visits show it already in place.
+let ringShown = false
+
 export default {
   title: 'Inicio',
   render(container) {
+    const animateRing = !ringShown
+    ringShown = true
+
     container.innerHTML = `
-      ${pageHeader({ title: 'Hola', subtitle: 'Visualiza tu cambio, entiende tu evolución.' })}
+      ${pageHeader({ title: 'Hola', subtitle: 'Visualiza tu cambio, entiende tu evolución.', cover: true })}
 
       <section class="card avatar-card" aria-labelledby="avatar-title">
         <div class="avatar-card__preview">
-          ${avatarStage({ size: 'compact' })}
+          ${avatarPreviewStage({ animate: animateRing })}
         </div>
         <div class="avatar-card__body">
           <span class="badge badge--ar">Modelo base genérico</span>

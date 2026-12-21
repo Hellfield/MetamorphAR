@@ -11,7 +11,7 @@ export default {
   render(container) {
     container.innerHTML = `
       <div class="entry">
-        <header class="entry__brand">
+        <header class="entry__brand cover cover--centered">
           <img class="entry__logo" src="${escapeHtml(publicUrl('brand/metamorphar-vertical.svg'))}" alt="MetamorphAR" width="528" height="548" />
           <p class="entry__tagline">Visualiza tu cambio, entiende tu evolución.</p>
         </header>
