@@ -322,6 +322,16 @@
   height: 15rem;
 }
 
+/* One silhouette for each of the avatars to come (comparison of two dates) */
+.stage--row {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.stage--row .stage__figure {
+  height: 72%;
+}
+
 .stage__floor {
   fill: var(--color-primary);
   opacity: 0.16;
@@ -1584,6 +1594,22 @@
   overflow: hidden;
 }
 
+/* What each figure is, below its column of the canvas */
+.viewer-captions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-left: var(--tape-height-large);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.viewer-captions[hidden] {
+  display: none;
+}
+
 .viewer__canvas {
   display: block;
   width: 100%;
@@ -1722,8 +1748,15 @@
   color: var(--color-text-muted);
 }
 
-.progress-chart .stat-list {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+/* Chart.js sizes its canvas to this box (see modules/charts.js) */
+.progress-chart__plot {
+  position: relative;
+  min-width: 0;
+  height: min(14rem, 60vh);
+}
+
+.progress-chart .data-table {
+  max-width: 24rem;
 }
 
 .progress-chart .stat {
@@ -1764,20 +1797,150 @@
 
 .progress-compare__fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: var(--space-4);
 }
 
+.progress-compare__fields--long {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
 .progress-compare__select {
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
   cursor: pointer;
 }
 
-.progress-compare__select:disabled {
-  background: var(--color-background);
+.progress-compare__moved:empty,
+[data-compare-unmeasured]:empty {
+  display: none;
+}
+
+.progress-compare__avatars,
+.progress-compare__notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.progress-compare__avatars[hidden],
+.progress-compare__notes[hidden] {
+  display: none;
+}
+
+/* The two figures share the width, which limits their size, so they need less height */
+.progress-compare .viewer .stage {
+  height: auto;
+  aspect-ratio: 8 / 7;
+  max-height: min(420px, 60vh);
+}
+
+/* Without 3D there is nothing to put under the dates */
+.progress-compare .viewer[data-state='unsupported'] {
+  display: none;
+}
+
+[data-compare-limits]:empty {
+  display: none;
+}
+
+[data-compare-limits] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---- Tables of values ---- */
+.data-table {
+  width: 100%;
+  font-size: var(--text-sm);
+  text-align: right;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-3) var(--space-1);
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.data-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.data-table > * > * > :last-child {
+  padding-right: 0;
+}
+
+.data-table thead th {
   color: var(--color-text-muted);
-  opacity: 1;
-  cursor: not-allowed;
+  font-weight: var(--weight-medium);
+}
+
+.data-table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.data-table__change {
+  font-weight: var(--weight-semibold);
+}
+
+.data-table__unit,
+.data-table__empty {
+  color: var(--color-text-muted);
+}
+
+/* Where four columns do not fit, each measurement becomes a short list */
+.progress-compare__table {
+  container-type: inline-size;
+}
+
+@container (max-width: 15rem) {
+  .data-table--compare,
+  .data-table--compare tbody,
+  .data-table--compare tr {
+    display: block;
+  }
+
+  .data-table--compare thead {
+    display: none;
+  }
+
+  .data-table--compare tr {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .data-table--compare tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table--compare tbody th,
+  .data-table--compare td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: 0;
+  }
+
+  .data-table--compare tbody th {
+    justify-content: flex-start;
+    column-gap: var(--space-2);
+    font-weight: var(--weight-semibold);
+  }
+
+  .data-table--compare td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-weight: var(--weight-regular);
+  }
 }
 
 /* ---- Workouts and Profile ---- */
