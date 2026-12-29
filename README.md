@@ -2,7 +2,7 @@
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
-> **Estado:** v0.4.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Mi cuerpo muestra un **modelo 3D base genérico** que se puede girar, acercar y ver de frente, de lado y de espalda; **todavía no se deforma según las medidas** (v0.5.0). Aún no tiene gráficas ni RA y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
+> **Estado:** v0.5.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Mi cuerpo muestra un **avatar 3D que toma la forma de esas medidas** y se puede girar, acercar y ver de frente, de lado y de espalda. Es una representación aproximada, sin validar con personas. Aún no tiene gráficas ni RA y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
 Silhouette no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
@@ -22,6 +22,7 @@ npm install        # instala las dependencias
 npm run dev        # servidor de desarrollo: http://localhost:5173
 npm run build      # build de producción en dist/
 npm run preview    # sirve dist/ localmente: http://localhost:4173
+npm test           # pruebas del avatar en Node.js, sin navegador
 npm run model:build  # regenera el GLB optimizado del avatar (ver "Modelo 3D")
 ```
 
@@ -29,7 +30,13 @@ npm run model:build  # regenera el GLB optimizado del avatar (ver "Modelo 3D")
 
 El avatar se crea en Blender (fuera del repositorio) y se exporta a `modelos app/MetamorphAR_avatar_base.glb`, con 14 *shape keys* que en glTF se llaman *morph targets*. Git ignora esa carpeta salvo el script que genera las *shape keys* (`build_neutral_keys.py`) y sus notas (`MetamorphAR_avatar_base_NOTAS.md`).
 
-`npm run model:build` usa gltfpack para cuantizar y comprimir ese GLB (3,8 MB → 275 KB) y lo guarda en `public/assets/models/metamorphar-avatar-base.glb`, que es el archivo que carga la app. Hay que ejecutarlo de nuevo cada vez que se reexporte el modelo desde Blender. El GLB comprimido usa `EXT_meshopt_compression`, así que para abrirlo en otro visor hace falta un cargador con el decodificador de meshopt.
+`npm run model:build` usa gltfpack para cuantizar y comprimir ese GLB (3,6 MB → 293 KB) y lo guarda en `public/assets/models/metamorphar-avatar-base.glb`, que es el archivo que carga la app. Hay que ejecutarlo de nuevo cada vez que se reexporte el modelo desde Blender y, después, `npm test`, que mide el modelo publicado. El GLB comprimido usa `EXT_meshopt_compression`, así que para abrirlo en otro visor hace falta un cargador con el decodificador de meshopt.
+
+### Cómo toma la forma de las medidas
+
+La app mide la malla del avatar con una cinta virtual, a las alturas en que pide medirse, y busca las influencias de los *morph targets* con las que cada contorno coincide con los centímetros registrados. La estatura se fija directamente y el peso solo orienta el volumen general. Una zona sin medida queda como en el modelo base o, si hay peso, sigue ese volumen. Si una medida supera lo que el modelo puede mostrar, Mi cuerpo lo avisa.
+
+Con siete cuerpos sintéticos, los contornos de la figura difieren 0,1 cm o menos de los escritos. Eso no mide el parecido con una persona: unas pocas medidas no determinan un cuerpo, y el avatar no se ha comparado con cuerpos reales. Método, alcance del modelo y límites en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), entrada "Avatar según las medidas (v0.5.0)".
 
 ## Publicación en GitHub Pages
 
@@ -52,13 +59,14 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 | Sistema de diseño: tokens, tipografía y componentes base | Población objetivo (edad) para ajustar los límites de validación |
 | Router por hash y barra inferior con 5 secciones | Guardar el nombre o alias del perfil local |
 | Pantalla de Inicio con el último valor guardado de peso, cintura y cadera, y accesos rápidos | Cuentas reales (por definir) |
-| Estados "En desarrollo" y "Página no encontrada" | Deformación del avatar según las medidas y calibración (v0.5.0), gráficas (v0.6.0), catálogo de ejercicios (v0.7.0), RA (v0.8.0) |
+| Estados "En desarrollo" y "Página no encontrada" | RA (v0.8.0) |
 | Splash, bienvenida (3 pantallas) y entrada con perfil local o exploración, sin autenticación falsa | |
 | Componentes de interacción: campos, chips, pestañas, avisos | |
 | Formulario de medidas con guía para medirse, valor anterior, validación, revisión y confirmación; también como medidas iniciales del perfil local | |
 | Persistencia local de medidas con IndexedDB y esquema versionado (v0.3.0): guardar, historial, editar y borrar | |
 | Mi cuerpo: selector 3D / RA, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel con las 7 medidas guardadas | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
-| Visor 3D (v0.4.0) con Three.js: modelo base genérico, rotación, zoom, vistas de frente, lado y espalda, carga diferida y estados de carga, error y sin WebGL | Prueba del visor en un teléfono real |
+| Visor 3D (v0.4.0) con Three.js: rotación, zoom, vistas de frente, lado y espalda, carga diferida y estados de carga, error y sin WebGL | Prueba del visor en un teléfono real |
+| Avatar según las medidas (v0.5.0): forma ajustada a la estatura y los contornos guardados, avisos de zonas sin medir o fuera del modelo, e imagen del avatar en Inicio | Comparación del avatar con personas |
 | Progreso: Evolución (primer y último valor y cambio por periodo, sin gráfica), Historial (editar y borrar) y Comparar (deshabilitado) | Gráficas con Chart.js y comparación de fechas (v0.6.0) |
 | Entrenamiento: pestañas Explorar, Mis rutinas e Historial con estados vacíos; sin ejercicios ni imágenes | Unidades imperiales, objetivo personal, recordatorios y exportación de datos |
 | Perfil: perfil local, unidades (solo métrico), privacidad y permisos, borrado de todos los datos del dispositivo, funciones próximas y licencias | |
@@ -68,7 +76,7 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 | Ruta | Vista |
 |---|---|
 | `#/inicio` | Inicio (ruta por defecto) |
-| `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (visor del modelo base) |
+| `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (visor del avatar) |
 | `#/mi-cuerpo/ra` | Mi cuerpo, pestaña de RA (compatibilidad; la RA aún no está implementada) |
 | `#/progreso` | Progreso: evolución, historial y comparación; `?seccion=historial` abre el historial |
 | `#/entrenamiento` | Entrenamiento: explorar, rutinas e historial (estados vacíos) |
@@ -101,14 +109,15 @@ MetamorphAR/
 ├── docs/
 │   ├── DEVELOPMENT.md         Decisiones técnicas y registro de pruebas
 │   └── THIRD_PARTY_NOTICES.md Licencias de terceros
+├── tests/                     Pruebas automáticas del avatar (npm test)
 └── src/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
     ├── assets/                Imagen del modelo base y recursos gráficos de la marca (cinta métrica y alas)
     ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
     ├── services/              IndexedDB (storage.js), registros de medidas, preferencias de interfaz (localStorage) y validación de medidas
-    ├── state/                 Borradores temporales en memoria (formulario → revisión)
-    ├── modules/               Módulos especializados (visor 3D con Three.js, compatibilidad con WebXR)
+    ├── state/                 Datos temporales en memoria: borradores (formulario → revisión) e imagen del avatar
+    ├── modules/               Módulos especializados (ajuste del avatar a las medidas, visor 3D con Three.js, compatibilidad con WebXR)
     ├── utils/                 Utilidades (escape de HTML, fechas, URL, detección de WebGL)
     ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
@@ -130,19 +139,19 @@ Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla s
 
 ## Privacidad
 
-Las medidas confirmadas se guardan en IndexedDB, solo en el navegador del dispositivo; la app no las envía a ningún servidor. IndexedDB no está cifrado: cualquiera con acceso a ese perfil del navegador puede leerlas. Cada registro se puede editar o borrar desde Progreso › Historial, y Perfil › "Borrar datos de este dispositivo" elimina la base de datos completa y la preferencia de bienvenida. El nombre o alias del perfil local todavía no se guarda: solo vive en memoria durante la configuración. En `localStorage` solo está la preferencia `metamorphar:onboardingCompleted`. Aún no hay exportación de datos. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
+Las medidas confirmadas se guardan en IndexedDB, solo en el navegador del dispositivo; la app no las envía a ningún servidor. IndexedDB no está cifrado: cualquiera con acceso a ese perfil del navegador puede leerlas. Cada registro se puede editar o borrar desde Progreso › Historial, y Perfil › "Borrar datos de este dispositivo" elimina la base de datos completa y la preferencia de bienvenida. La forma del avatar se calcula en el dispositivo a partir de los registros y no se guarda. El nombre o alias del perfil local todavía no se guarda: solo vive en memoria durante la configuración. En `localStorage` solo está la preferencia `metamorphar:onboardingCompleted`. Aún no hay exportación de datos. El `.gitignore` excluye secretos (`.env`, claves) y la carpeta `/private/`, destinada a cualquier dato real de prueba, para que nunca entren al repositorio.
 
 ## Limitaciones conocidas
 
 - La persistencia (v0.3.0) se probó en Chrome *headless* dentro de un entorno virtual (Linux); falta repetirla en Edge de escritorio y en un teléfono. Si el navegador borra el almacenamiento del sitio (por ejemplo, por falta de espacio o al limpiar datos de navegación), los registros se pierden.
-- Solo se probó en Edge de escritorio, simulando tamaños de celular; no se ha probado en dispositivos físicos, con lectores de pantalla reales (NVDA, TalkBack) ni en Firefox o Safari.
+- Solo se probó en navegadores de escritorio, simulando tamaños de celular; no se ha probado en dispositivos físicos, con lectores de pantalla reales (NVDA, TalkBack) ni en Firefox o Safari.
 - No se ha probado la realidad aumentada en un dispositivo: la prueba quedó aplazada hasta tener una app prototipo y un teléfono compatible con ARCore.
 - Los límites de validación de las medidas son amplios y solo detectan errores de escritura; suponen población adulta, que aún no está definida.
 - Con el texto al 200 %, las etiquetas de la barra inferior y de algunas pestañas se cortan a mitad de palabra, y la barra ocupa unos 133 px de alto.
-- El visor 3D se probó con WebGL por software en Chrome *headless* dentro de un entorno virtual; falta probarlo en Edge de escritorio y en un teléfono (rendimiento, gestos táctiles y memoria).
-- El modelo 3D es el mismo para todas las personas: todavía no se deforma según las medidas, y los rangos de sus *shape keys* no están calibrados en centímetros (v0.5.0).
+- El visor 3D se probó en un equipo de escritorio; falta probarlo en un teléfono (rendimiento, gestos táctiles y memoria).
+- El avatar es aproximado. Dos personas con las mismas medidas ven la misma figura, que parte de un cuerpo neutro y simétrico. No se ha comparado con cuerpos reales.
 - En pantallas táctiles, arrastrar sobre el modelo lo gira en lugar de desplazar la página; para desplazarse hay que tocar fuera del escenario. El zoom se centra en la mitad del cuerpo.
-- Inicio muestra una imagen fija del modelo base, no el visor 3D.
+- Inicio muestra una imagen fija del avatar, no el visor 3D.
 - Si `npm ci` falla con `EPERM`, probablemente hay un servidor de Vite abierto (`npm run dev` o `npm run preview`) que bloquea un binario de `node_modules`: ciérralo y repite.
 
 ## Licencias

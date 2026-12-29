@@ -254,9 +254,66 @@ El autor cambió el nombre y el logotipo de la aplicación: MetamorphAR pasa a l
 
 **Limitaciones.** Las pruebas se hicieron en un entorno virtual con Chrome sin interfaz; falta ver los colores y la cinta en un teléfono real.
 
+### 2026-12-28 — Avatar según las medidas (v0.5.0)
+
+El avatar toma la forma de las medidas registradas. Plan aprobado por el autor antes de implementarlo; se trabajó en la rama `feat/avatar-medidas`. Sigue siendo una representación aproximada: el método no se ha validado con personas.
+
+**Método** (`src/modules/avatarFit.js`, que no depende de Three.js ni de la interfaz). No hay una tabla de coeficientes. La app mide la malla del avatar con una cinta virtual y busca las influencias de los *morph targets* con las que esos contornos coinciden con los centímetros registrados.
+
+- **Cinta virtual.** La malla base se corta con un plano a la altura en que la app pide medirse: pecho a 1,21 m, cintura a 1,04 m, cadera a 0,85 m y muslo a 0,68 m, en un cuerpo de 1,66 m. El brazo se corta a 1,23 m, perpendicular a su eje. Los puntos del corte quedan sobre las aristas de la malla y se mueven con los *morph targets*, así que solo se corta una vez. El contorno es el perímetro de la envolvente convexa, porque una cinta tensa pasa por encima de los huecos.
+- **Estatura.** Fija directamente `height_plus` o `height_minus`.
+- **Contornos.** Cada uno mueve solo las *shape keys* de su zona. Se ajustan todos a la vez por mínimos cuadrados (Levenberg-Marquardt), con una tolerancia de 0,1 cm, influencias entre 0 y 1 y nunca las dos de un par.
+- **Peso.** Orienta el volumen general, y solo si está registrado: volumen de la malla × 1 kg/L, con una tolerancia de 5 kg. Si contradice a los contornos, mandan los contornos. La densidad es un valor redondeado, no una medición: la real cambia con la respiración y la composición corporal. Como referencia, una estimación con escáner 3D de una sola persona da 1,01 kg/L (<https://arxiv.org/pdf/1805.05330>).
+- **Zona sin medida.** Queda como en el modelo base o, si hay peso, sigue el volumen general. También acompaña un poco a sus vecinas para que la superficie sea continua: con solo la cintura en 95 cm, el pecho sube 2,6 cm y la cadera 2,3 cm.
+- **Medida fuera del modelo.** La zona se queda en su límite y las demás se ajustan sin ella. Con 150 kg, cintura de 175 cm y cadera de 170 cm, la figura muestra 139,9 y 147,4 cm, y el pecho, el brazo y el muslo siguen coincidiendo. Mi cuerpo avisa cuando la diferencia pasa de 0,5 cm y dice qué se registró y qué muestra la figura.
+
+**Modelo v0.3.0.** Con la v0.2.0, una cintura de 112 cm se quedaba en unos 105 cm. Se amplió el alcance de las 14 *shape keys* sin cambiar sus nombres, la forma base ni las colecciones originales de Blender, y con una copia previa de los archivos. **Los porcentajes de las notas de la v0.2.0 no se deben citar:** eran parámetros del script, y la malla cambiaba menos (la cintura crecía un 12 %, no un 30 %). Alcance medido en la malla, con la *shape key* de la zona en 1:
+
+| Medida (cm) | Modelo base | v0.2.0 | v0.3.0 | v0.3.0, con la de peso también en 1 |
+|---|---:|---:|---:|---:|
+| Pecho | 96,4 | 90,0–104,6 | 78,6–123,8 | 66,1–158,7 |
+| Cintura | 72,7 | 67,1–81,1 | 56,5–110,3 | 40,9–157,0 |
+| Cadera | 92,4 | 85,7–100,8 | 75,8–123,0 | 63,2–158,1 |
+| Brazo | 30,3 | 27,3–35,6 | 21,9–44,7 | 17,6–57,2 |
+| Muslo | 51,0 | 46,0–58,4 | 40,9–69,6 | 34,2–88,1 |
+| Estatura | 166,5 | 145,5–187,5 | 130,1–202,9 | |
+
+Por eso el alcance depende de si hay un peso registrado: una cintura de 125 cm sola se queda en 110,3 cm, y con 100 kg se ajusta.
+
+**Diferencia entre la figura y las medidas escritas.** Siete cuerpos sintéticos, de 48 a 112 kg y de 152 a 180 cm, con las siete medidas. `npm test` corta la malla ya deformada del GLB publicado con un cálculo distinto del que guía el ajuste (fórmula de Cauchy: perímetro = π × ancho medio):
+
+| Medida | Diferencia media (cm) | Diferencia mayor (cm) |
+|---|---:|---:|
+| Estatura | < 0,01 | < 0,01 |
+| Pecho | 0,06 | 0,09 |
+| Cintura | < 0,01 | < 0,01 |
+| Cadera | 0,02 | 0,03 |
+| Brazo | 0,01 | 0,03 |
+| Muslo | < 0,01 | < 0,01 |
+
+**Esta tabla no mide el parecido con una persona.** Solo dice que la figura tiene los contornos que se escribieron; no se ha comparado con ningún cuerpo real. El peso que corresponde al volumen de esas figuras quedó a 7,2 kg o menos del inventado.
+
+**En la app**
+
+- **Mi cuerpo.** El visor espera a tener el modelo y las medidas, para no mostrar el cuerpo genérico como si fuera el de la persona. Usa el último valor de cada medida (`latestValues`). La insignia dice "Representación aproximada" o "Modelo base genérico", y la tarjeta "Qué refleja tu avatar" nombra las medidas usadas, las zonas sin medir y las que el modelo no alcanza, y explica el método en "Cómo se ajusta".
+- **Inicio.** Si hay registros, la tarjeta muestra una imagen del avatar de la persona con la cinta en su cintura (`avatarPortrait.js`): un solo fotograma con el mismo modelo, luces y cámara que el visor, después del cual se libera el contexto WebGL. Sin registros sigue la imagen del modelo base, y Three.js y el GLB no se descargan. La imagen vive en memoria (`src/state/avatarPortrait.js`) y se borra con los datos del dispositivo; no se escribe en `localStorage` ni en IndexedDB.
+- **Revisión de medidas.** Avisa de que el avatar es aproximado, y al guardar ofrece "Ver mi avatar".
+- **Fallos.** Sin WebGL o sin el GLB, Inicio conserva la imagen del modelo base y dice que no se pudo dibujar el avatar; Mi cuerpo muestra el aviso y, si falló la descarga, el botón Reintentar. Si no se pueden leer los registros, el visor muestra el modelo base y lo dice.
+
+**Registros y versiones.** El esquema no cambia. La forma del avatar no se guarda: se calcula cada vez a partir del registro, con el modelo y el método de la versión instalada. Así, al comparar dos fechas (v0.6.0), las dos figuras usarán siempre el mismo modelo. La versión de la app identifica a ambos: la v0.5.0 usa el modelo v0.3.0.
+
+**Pruebas automáticas.** `npm test` usa el ejecutor de pruebas de Node.js, sin dependencias nuevas: cuerpos hechos de cilindros, con contornos y volumen conocidos, para la cinta y el ajuste; los textos del avatar; el último valor de cada medida, y el modelo publicado.
+
+**Limitaciones**
+
+- Cinco contornos, la estatura y el peso no determinan un cuerpo. Dos personas con las mismas medidas verán la misma figura. Se puede afirmar que la figura reproduce los contornos escritos; no que se parezca a la persona ni que muestre su composición corporal.
+- El cuerpo base es una mezcla neutra, simétrica y con una sola proporción entre tronco y piernas. El reparto de cada *shape key* es una decisión de modelado, no un dato antropométrico.
+- La cinta se coloca a una altura fija del modelo, que solo cambia con la estatura.
+- Las pruebas de pantalla se hicieron con Edge sin interfaz. Falta medir el rendimiento y probar los gestos en un teléfono.
+
 ## Registro de pruebas
 
-Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba no forman parte del repositorio.
+Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba de pantalla no forman parte del repositorio. Desde la v0.5.0, las pruebas automáticas del avatar están en `tests/` y se ejecutan con `npm test`.
 
 | Fecha | Prueba | Resultado |
 |---|---|---|
@@ -361,6 +418,19 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-28 | Portada de Inicio de 320 a 600 px con texto de 16 a 32 px (25 combinaciones): ningún texto queda sobre las alas | ✅ |
 | 2026-12-28 | Bienvenida a 320 × 640, 360 × 640, 375 × 667, 390 × 844 y 1280 × 800 px: cada paso cabe sin desplazar | ✅ a 320 × 568 desplaza 42 px, como antes |
 | 2026-12-28 | Teclado: foco visible en "Registrar medidas", "Ver en 3D" y la barra inferior. Animación de la cinta en el paso 1. `npm run dev`: la galería `#/dev/componentes` funciona | ✅ |
+| 2026-12-28 | v0.5.0, `npm test` con Node.js 26.14.0: cinta virtual, ajuste, textos, último valor de cada medida y modelo publicado | ✅ 22/22. Con el GLB de la v0.2.0, la prueba del modelo falla, como debe: un brazo de 25 cm se queda en 26,8 |
+| 2026-12-28 | Archivo de Blender: mallas, objetos, colecciones, materiales y forma `Basis` iguales antes y después de regenerar las *shape keys*, con los mismos nombres; copia previa comprobada byte a byte | ✅ |
+| 2026-12-28 | Tiempo de cálculo en un equipo de escritorio: preparar la malla, de 21 a 34 ms; ajustar los siete cuerpos sintéticos, de 22 a 82 ms cada uno | Medido; falta en un teléfono |
+| 2026-12-28 | Con la tarjeta gráfica del equipo en lugar de WebGL por software: Inicio muestra el avatar en 1,5 s y Mi cuerpo en 1,0 s; al girarlo, un fotograma cada 8,3 ms (mediana) y 16,8 ms como máximo; sin errores | ✅ falta en un teléfono |
+| 2026-12-28 | Pantallas de la v0.5.0 (Edge sin interfaz, WebGL por software, `vite preview`, datos sintéticos): Inicio y Mi cuerpo a 320, 390, 430 y 1280 px y a 390 px con texto al 200 %, sin registros, con las siete medidas y con medidas parciales o fuera del modelo: sin desbordamiento horizontal ni errores de consola | ✅ 15/15, tras corregir que el atributo `hidden` no ocultaba tarjetas ni insignias |
+| 2026-12-28 | Revisión de medidas, "Medidas guardadas" y Comparar a 320, 390 y 1280 px y a 390 px con texto al 200 % | ✅ |
+| 2026-12-28 | Sin registros, Inicio no descarga Three.js ni el GLB. Con registros, el avatar se dibuja una vez y se reutiliza al volver, y el GLB se pide una sola vez. En `localStorage` solo está la preferencia de bienvenida | ✅ |
+| 2026-12-28 | Recorrido: registrar, guardar y "Ver mi avatar"; editar la cintura cambia la imagen de Inicio; borrar los datos vuelve al modelo base | ✅ |
+| 2026-12-28 | Sin WebGL, con el GLB sin responder (y luego Reintentar) y con IndexedDB bloqueada: Inicio conserva la imagen del modelo base, y Mi cuerpo explica qué pasó | ✅ |
+| 2026-12-28 | 24 visitas alternas a Inicio y Mi cuerpo, con medidas distintas cada vez: sin contextos WebGL perdidos ni errores; salir mientras carga no deja *canvas* | ✅ |
+| 2026-12-28 | Inicio no cambia de alto mientras dibuja el avatar; con `prefers-reduced-motion` no hay animaciones | ✅ tras fijar el alto de la vista previa, que saltaba 20 px |
+| 2026-12-28 | Bienvenida, que reutiliza la imagen del modelo, a 320 × 640, 360 × 640, 375 × 667, 390 × 844, 430 × 932 y 1280 × 800 px: cada paso cabe sin desplazar | ✅ a 320 × 568 desplaza 42 px, como antes |
+| 2026-12-28 | Compilación con `BASE_PATH=/MetamorphAR/` y `npm run dev`: Inicio y Mi cuerpo muestran el avatar, el GLB se pide bajo la ruta base y no hay peticiones a otros sitios; la galería `#/dev/componentes` funciona | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
