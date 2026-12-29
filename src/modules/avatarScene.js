@@ -25,6 +25,7 @@ export const AIM_HEIGHT = 0.47
  * @typedef {object} Figure  the avatar, standing on y = 0 and centred on the vertical axis
  * @property {import('three').Object3D} model
  * @property {(measurements: Measurements) => AvatarFit} setMeasurements
+ * @property {(influences: AvatarFit['influences']) => void} setShape  takes back the shape of an earlier fit
  * @property {() => { width: number, height: number }} size  of the current shape, in metres
  * @property {(visit: (point: Vector3) => void) => void} forEachVertex  world position; the vector is reused
  * @property {(key: import('../services/anthropometry.js').MeasurementKey) => Vector3[]} outline
@@ -68,18 +69,23 @@ export function createFigure(model) {
   let influences = {}
   const getFitter = () => (fitter ??= createAvatarFitter(readSkin(model, meshes)))
 
+  function setShape(next) {
+    influences = next
+    for (const { morphTargetDictionary, morphTargetInfluences } of meshes) {
+      for (const [name, index] of Object.entries(morphTargetDictionary)) {
+        morphTargetInfluences[index] = influences[name] ?? 0
+      }
+    }
+  }
+
   return {
     model,
     setMeasurements(measurements) {
       const fit = getFitter().fit(measurements)
-      influences = fit.influences
-      for (const { morphTargetDictionary, morphTargetInfluences } of meshes) {
-        for (const [name, index] of Object.entries(morphTargetDictionary)) {
-          morphTargetInfluences[index] = influences[name] ?? 0
-        }
-      }
+      setShape(fit.influences)
       return fit
     },
+    setShape,
     size() {
       const { x, y } = new Box3().setFromObject(model, true).getSize(new Vector3())
       return { width: x, height: y }

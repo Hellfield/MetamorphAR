@@ -33,20 +33,20 @@ function waistTape({ cx, cy, rx, ry, width }) {
 
 /**
  * 3D stage: a dashed, generic silhouette with the tape around its waist, on the
- * brand field. It is a placeholder, not a representation of the user. In Mi
- * cuerpo the Three.js canvas is laid over it (the field and its tape stay as
+ * brand field. It is a placeholder, not a representation of the user. In the 3D
+ * viewer the Three.js canvas is laid over it (the field and its tape stay as
  * the frame, the silhouette shows only while loading or when 3D is
  * unavailable). Decorative only (aria-hidden); the surrounding card carries the
  * text that explains the state.
  *
  * @param {object} [options]
  * @param {'compact' | 'full'} [options.size='full']
+ * @param {number} [options.figures=1]  silhouettes side by side, as many as avatars will be shown
  * @returns {string} HTML
  */
-export function avatarStage({ size = 'full' } = {}) {
+export function avatarStage({ size = 'full', figures = 1 } = {}) {
   const tape = waistTape({ cx: 256, cy: 256, rx: 38, ry: 8, width: 11 })
-  return `
-    <div class="stage stage--${size}" aria-hidden="true">
+  const figure = `
       <svg class="stage__figure" viewBox="150 84 212 380" focusable="false">
         <ellipse class="stage__floor" cx="256" cy="446" rx="96" ry="14" />
         ${tape.back}
@@ -54,6 +54,10 @@ export function avatarStage({ size = 'full' } = {}) {
         <path class="stage__silhouette" d="M246 146 L244 153 L234 156 L224 162 L208 168 L190 226 L174 286 L172 298 L184 300 L188 288 L204 232 L216 190 L227 198 L231 232 L226 262 L224 290 L228 300 L236 360 L238 432 L234 444 L252 444 L250 432 L252 362 L254 306 L256 302 L258 306 L260 362 L262 432 L260 444 L278 444 L274 432 L276 360 L284 300 L288 290 L286 262 L281 232 L285 198 L296 190 L308 232 L324 288 L328 300 L340 298 L338 286 L322 226 L304 168 L288 162 L278 156 L268 153 L266 146 Z" />
         ${tape.front}
       </svg>
+  `
+  return `
+    <div class="stage stage--${size}${figures > 1 ? ' stage--row' : ''}" aria-hidden="true">
+      ${figure.repeat(figures)}
     </div>
   `
 }

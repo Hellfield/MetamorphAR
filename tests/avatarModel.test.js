@@ -123,3 +123,16 @@ test('the figure measures what was recorded, cutting its mesh', async (t) => {
     assert.ok(Math.max(...errors) <= 0.5, `${label}: ${errors.map((value) => value.toFixed(2)).join(', ')}`)
   }
 })
+
+test('the figure takes back an earlier shape, to draw several with one model', async () => {
+  const figure = await loadFigure()
+  const [slim, , , , , , large] = SYNTHETIC_BODIES
+  const first = figure.setMeasurements(slim)
+  const firstWaist = figure.outline('waistCm')
+  const firstSize = figure.size()
+  figure.setMeasurements(large)
+  assert.notDeepEqual(figure.size(), firstSize)
+  figure.setShape(first.influences)
+  assert.deepEqual(figure.size(), firstSize)
+  assert.deepEqual(figure.outline('waistCm'), firstWaist)
+})

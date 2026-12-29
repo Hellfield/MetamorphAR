@@ -3,10 +3,12 @@
  *
  * Shows the avatar with touch/mouse orbit and zoom, plus preset front/side/back
  * views. It starts as the generic base model; `setMeasurements` gives it the
- * shape of the recorded measurements (see avatarFit.js). It is independent of
- * the UI: the caller passes a container element and receives a small API.
- * Several viewers can coexist (e.g. the future comparison screen); each one
- * owns its renderer and must be disposed when its view is left.
+ * shape of the recorded measurements (see avatarFit.js) or, given several sets
+ * of them, draws one figure for each, side by side. All of them are seen by the
+ * same camera, so they always share the perspective, the scale and the turn.
+ * It is independent of the UI: the caller passes a container element and
+ * receives a small API. A viewer owns its renderer and must be disposed when
+ * its view is left.
  *
  * Rendering is on demand: a frame is drawn only when the camera moves, the
  * size or the shape changes or the model finishes loading, to save battery on
@@ -19,6 +21,7 @@ import {
   PerspectiveCamera,
   Scene,
   Spherical,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
@@ -52,8 +55,9 @@ const MAX_PIXEL_RATIO = 2 // cap GPU cost on high-density phone screens
 /**
  * @typedef {object} AvatarViewer
  * @property {Promise<void>} ready  resolves when the model is shown; rejects if it cannot load
- * @property {(measurements: import('./avatarScene.js').Measurements) => import('./avatarFit.js').AvatarFit} setMeasurements
- *   shapes the avatar, once ready, and frames it from the front; missing values are null
+ * @property {(...people: import('./avatarScene.js').Measurements[]) => import('./avatarFit.js').AvatarFit[]} setMeasurements
+ *   once ready, shows one figure per set of measurements, from left to right, keeping the current
+ *   turn and zoom; missing values are null
  * @property {(view: keyof typeof AVATAR_VIEWS) => void} setView
  * @property {() => void} zoomIn
  * @property {() => void} zoomOut
@@ -80,6 +84,7 @@ export function createAvatarViewer(container, options = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
   renderer.setClearColor(0x000000, 0) // transparent: the CSS stage background shows through
+  renderer.setScissorTest(true) // each figure is drawn, and cleared, in its own column
   const canvas = renderer.domElement
   canvas.className = 'viewer__canvas'
   container.append(canvas)
@@ -109,12 +114,20 @@ export function createAvatarViewer(container, options = {}) {
   controls.target.set(0, 0.85, 0)
   controls.update()
 
-  /** Distance at which the whole body fits; recomputed on resize. */
+  /** Distance at which every body fits whole; recomputed when the canvas or the shapes change. */
   let frameDistance = 4
-  /** Size of the body in metres; provisional until the model loads. */
+  /**
+   * Size to frame, in metres: that of the largest body shown so far, so that a
+   * new shape never changes the scale of the others unless it does not fit.
+   * Provisional until the model loads.
+   */
   let size = { width: 0.85, height: 1.7 }
-  /** @type {import('./avatarScene.js').Figure | null} */
+  let hasMeasurements = false
+  /** @type {import('./avatarScene.js').Figure | null} drawn once per shape */
   let figure = null
+  /** @type {import('./avatarFit.js').AvatarFit['influences'][]} one per figure; {} is the base model */
+  let shapes = [{}]
+  const canvasSize = new Vector2() // CSS pixels
   let disposed = false
   let frameRequested = false
   let frameId = 0
@@ -132,7 +145,14 @@ export function createAvatarViewer(container, options = {}) {
     // With damping, update() keeps emitting 'change' (and so requesting frames)
     // until the movement settles.
     controls.update()
-    renderer.render(scene, camera)
+    const { width, height } = renderer.getSize(canvasSize)
+    const column = width / shapes.length
+    shapes.forEach((shape, index) => {
+      figure?.setShape(shape)
+      renderer.setViewport(index * column, 0, column, height)
+      renderer.setScissor(index * column, 0, column, height)
+      renderer.render(scene, camera)
+    })
   }
 
   controls.addEventListener('change', requestRender)
@@ -146,10 +166,20 @@ export function createAvatarViewer(container, options = {}) {
     return Math.max(halfHeight / slope, halfWidth / (slope * camera.aspect))
   }
 
-  function applyDistanceLimits() {
+  /** Fits the camera to the canvas and the shapes, keeping the turn and the zoom. */
+  function frameFigures() {
+    const zoom = currentDistance() / frameDistance
+    const { width, height } = renderer.getSize(canvasSize)
+    camera.aspect = width / shapes.length / height
+    camera.updateProjectionMatrix()
     frameDistance = fitDistance()
     controls.minDistance = frameDistance * MIN_ZOOM
     controls.maxDistance = frameDistance * MAX_ZOOM
+    const azimuth = currentAzimuth()
+    const polar = currentPolar()
+    controls.target.set(0, size.height * AIM_HEIGHT, 0)
+    setCamera(azimuth, polar, clampDistance(frameDistance * zoom))
+    requestRender()
   }
 
   function resize() {
@@ -157,14 +187,7 @@ export function createAvatarViewer(container, options = {}) {
     const height = container.clientHeight
     if (!width || !height) return // hidden (e.g. inactive tab): keep the last size
     renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
-    applyDistanceLimits()
-    const distance = camera.position.distanceTo(controls.target)
-    if (distance > controls.maxDistance || distance < controls.minDistance) {
-      setCamera(currentAzimuth(), currentPolar(), clampDistance(distance))
-    }
-    requestRender()
+    frameFigures()
   }
 
   const resizeObserver = new ResizeObserver(resize)
@@ -182,6 +205,10 @@ export function createAvatarViewer(container, options = {}) {
     return controls.getPolarAngle()
   }
 
+  function currentDistance() {
+    return camera.position.distanceTo(controls.target)
+  }
+
   function setCamera(azimuth, polar, distance) {
     const offset = new Vector3().setFromSpherical(new Spherical(distance, polar, azimuth))
     camera.position.copy(controls.target).add(offset)
@@ -194,7 +221,7 @@ export function createAvatarViewer(container, options = {}) {
     const from = {
       azimuth: currentAzimuth(),
       polar: currentPolar(),
-      distance: camera.position.distanceTo(controls.target),
+      distance: currentDistance(),
     }
     const to = { azimuth, polar, distance: clampDistance(distance ?? from.distance) }
     // Take the short way around.
@@ -222,16 +249,6 @@ export function createAvatarViewer(container, options = {}) {
     transitionId = requestAnimationFrame(step)
   }
 
-  /** Shows the whole figure, with its current shape, from the front. */
-  function frameFigure() {
-    cancelAnimationFrame(transitionId)
-    size = figure.size()
-    controls.target.set(0, size.height * AIM_HEIGHT, 0)
-    applyDistanceLimits()
-    setCamera(AVATAR_VIEWS.front, DEFAULT_POLAR, frameDistance)
-    requestRender()
-  }
-
   const ready = loadFigure().then((loaded) => {
     if (disposed) {
       disposeObject(loaded.model)
@@ -239,28 +256,37 @@ export function createAvatarViewer(container, options = {}) {
     }
     figure = loaded
     scene.add(figure.model)
-    frameFigure()
+    size = figure.size()
+    frameFigures()
   })
 
   resize()
 
   return {
     ready,
-    setMeasurements(measurements) {
+    setMeasurements(...people) {
       if (!figure) throw new Error('the avatar is not loaded yet')
-      const fit = figure.setMeasurements(measurements)
-      frameFigure()
-      return fit
+      if (!hasMeasurements) size = { width: 0, height: 0 } // the base model does not count
+      hasMeasurements = true
+      const fits = people.map((measurements) => {
+        const fit = figure.setMeasurements(measurements)
+        const { width, height } = figure.size()
+        size = { width: Math.max(size.width, width), height: Math.max(size.height, height) }
+        return fit
+      })
+      shapes = fits.map(({ influences }) => influences)
+      frameFigures()
+      return fits
     },
     setView(view) {
       if (!Object.hasOwn(AVATAR_VIEWS, view)) return
       moveTo({ azimuth: AVATAR_VIEWS[view], polar: DEFAULT_POLAR })
     },
     zoomIn() {
-      moveTo({ distance: camera.position.distanceTo(controls.target) / ZOOM_STEP })
+      moveTo({ distance: currentDistance() / ZOOM_STEP })
     },
     zoomOut() {
-      moveTo({ distance: camera.position.distanceTo(controls.target) * ZOOM_STEP })
+      moveTo({ distance: currentDistance() * ZOOM_STEP })
     },
     reset() {
       moveTo({ azimuth: AVATAR_VIEWS.front, polar: DEFAULT_POLAR, distance: frameDistance })

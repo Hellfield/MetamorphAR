@@ -2,13 +2,12 @@ import { pageHeader } from '../components/pageHeader.js'
 import { tabs, initTabs } from '../components/tabs.js'
 import { notice } from '../components/notice.js'
 import { loadSummary } from '../components/measurementSummary.js'
-import { avatarStage } from '../components/avatarStage.js'
+import { avatarViewer, mountAvatarViewer } from '../components/avatarViewer.js'
 import { avatarFitText, avatarLimitsText } from '../components/avatarSummary.js'
 import { MEASUREMENTS } from '../services/anthropometry.js'
 import { latestValues, listRecords, withoutDates } from '../services/measurementRecords.js'
 import { checkArSupport, AR_SUPPORT_MESSAGES } from '../modules/augmentedReality.js'
 import { escapeHtml } from '../utils/html.js'
-import { isWebGLAvailable } from '../utils/webgl.js'
 
 const AR_REQUIREMENTS = [
   'Un dispositivo y un navegador compatibles con realidad aumentada, por ejemplo un teléfono Android con ARCore y Chrome.',
@@ -16,143 +15,10 @@ const AR_REQUIREMENTS = [
   'Una superficie plana y bien iluminada, como el suelo o una mesa.',
 ]
 
-const VIEW_ACTIONS = [
-  { action: 'front', label: 'Frente' },
-  { action: 'side', label: 'Lado' },
-  { action: 'back', label: 'Espalda' },
-]
-
-const ZOOM_ACTIONS = [
-  { action: 'zoom-in', label: 'Acercar' },
-  { action: 'zoom-out', label: 'Alejar' },
-  { action: 'reset', label: 'Restablecer' },
-]
-
 const BASE_MODEL_LABEL =
   'Modelo 3D base genérico de una figura humana de pie. Usa los botones de vista y zoom para girarlo y acercarlo.'
 const FITTED_MODEL_LABEL =
   'Avatar 3D de una figura humana de pie, ajustado a tus medidas. Usa los botones de vista y zoom para girarlo y acercarlo.'
-
-/** Status text per viewer state. Plain strings; rendered with escapeHtml/notice. */
-const VIEWER_STATUS = {
-  idle: () => '',
-  loading: () =>
-    `<p class="viewer-status__loading"><span class="spinner" aria-hidden="true"></span>${escapeHtml('Cargando el modelo 3D…')}</p>`,
-  ready: () => `<p class="visually-hidden">${escapeHtml('Modelo 3D cargado.')}</p>`,
-  fitted: () =>
-    `<p class="visually-hidden">${escapeHtml('Avatar cargado y ajustado a tus medidas.')}</p>`,
-  error: () =>
-    notice({
-      tone: 'error',
-      title: 'No se pudo cargar el modelo 3D',
-      text: 'Revisa tu conexión y vuelve a intentarlo. Tus medidas siguen disponibles más abajo.',
-    }),
-  unsupported: () =>
-    notice({
-      tone: 'warning',
-      title: 'Este dispositivo no puede mostrar el modelo 3D',
-      text: 'El navegador no tiene WebGL disponible. Puedes seguir registrando y consultando tus medidas.',
-    }),
-}
-
-/**
- * Starts the 3D viewer the first time its stage becomes visible (the 3D tab may
- * be hidden at first) and wires the view/zoom buttons. Three.js and the model
- * are downloaded only at that moment, so other screens do not pay for them.
- *
- * @param {HTMLElement} root
- * @param {Promise<import('../modules/avatarScene.js').Measurements | null>} measurements
- *   shape of the avatar; null shows the generic base model
- * @param {(fit: import('../modules/avatarFit.js').AvatarFit) => void} onFit  called with the result
- * @returns {() => void} cleanup that releases the viewer
- */
-function mountAvatarViewer(root, measurements, onFit) {
-  const stage = root.querySelector('[data-viewer]')
-  const slot = root.querySelector('[data-viewer-slot]')
-  const status = root.querySelector('[data-viewer-status]')
-  const retryButton = root.querySelector('[data-viewer-retry]')
-  const actionButtons = [...root.querySelectorAll('[data-viewer-action]')]
-  // Controls and explanations that make no sense when the device cannot show the model.
-  const viewerOnly = root.querySelectorAll('[data-viewer-toolbar], [data-viewer-help]')
-  if (!stage || !slot || !status || !retryButton) return () => {}
-
-  /** @type {import('../modules/avatar3d.js').AvatarViewer | null} */
-  let viewer = null
-  let disposed = false
-  let attempt = 0
-
-  function setState(state, announcement = state) {
-    stage.dataset.state = state
-    status.innerHTML = VIEWER_STATUS[announcement]()
-    for (const button of actionButtons) button.disabled = state !== 'ready'
-    retryButton.hidden = state !== 'error'
-    for (const element of viewerOnly) element.hidden = state === 'unsupported'
-  }
-
-  async function start() {
-    if (!isWebGLAvailable()) {
-      setState('unsupported')
-      return
-    }
-    const current = ++attempt
-    viewer?.dispose()
-    viewer = null
-    setState('loading')
-    try {
-      const { createAvatarViewer } = await import('../modules/avatar3d.js')
-      if (disposed || current !== attempt) return
-      viewer = createAvatarViewer(slot)
-      // Wait for both, so the generic body is never shown as if it were the person's.
-      const [values] = await Promise.all([measurements, viewer.ready])
-      if (disposed || current !== attempt) return
-      if (values) onFit(viewer.setMeasurements(values))
-      slot.setAttribute('aria-label', values ? FITTED_MODEL_LABEL : BASE_MODEL_LABEL)
-      setState('ready', values ? 'fitted' : 'ready')
-    } catch (error) {
-      if (disposed || current !== attempt) return
-      console.error('The 3D viewer could not start:', error)
-      viewer?.dispose()
-      viewer = null
-      setState('error')
-    }
-  }
-
-  function handleClick(event) {
-    const button = event.target instanceof Element ? event.target.closest('[data-viewer-action]') : null
-    if (!button || !viewer) return
-    const action = button.getAttribute('data-viewer-action')
-    if (action === 'zoom-in') viewer.zoomIn()
-    else if (action === 'zoom-out') viewer.zoomOut()
-    else if (action === 'reset') viewer.reset()
-    else viewer.setView(action)
-  }
-
-  root.addEventListener('click', handleClick)
-  retryButton.addEventListener('click', start)
-
-  let observer = null
-  if ('IntersectionObserver' in window) {
-    observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect()
-        observer = null
-        start()
-      }
-    })
-    observer.observe(stage)
-  } else {
-    start()
-  }
-
-  return () => {
-    disposed = true
-    observer?.disconnect()
-    root.removeEventListener('click', handleClick)
-    retryButton.removeEventListener('click', start)
-    viewer?.dispose()
-    viewer = null
-  }
-}
 
 /**
  * Builds the "Mi cuerpo" view with 3D and augmented reality tabs.
@@ -170,32 +36,7 @@ export function createBodyView(initialMode = '3d') {
       const panel3d = `
         <div class="stack">
           <section class="body-stage" aria-labelledby="body-stage-title">
-            <div class="viewer" data-viewer data-state="idle">
-              ${avatarStage()}
-              <div
-                class="viewer__slot"
-                data-viewer-slot
-                role="img"
-                aria-label="${escapeHtml(BASE_MODEL_LABEL)}"
-              ></div>
-            </div>
-            <div class="viewer-toolbar" data-viewer-toolbar>
-              <div class="viewer-toolbar__group" role="group" aria-label="Vista del modelo">
-                ${VIEW_ACTIONS.map(
-                  ({ action, label }) =>
-                    `<button class="button button--secondary viewer-toolbar__button" type="button" data-viewer-action="${action}" disabled>${escapeHtml(label)}</button>`,
-                ).join('')}
-              </div>
-              <div class="viewer-toolbar__group" role="group" aria-label="Zoom">
-                ${ZOOM_ACTIONS.map(
-                  ({ action, label }) =>
-                    `<button class="button button--text viewer-toolbar__button" type="button" data-viewer-action="${action}" disabled>${escapeHtml(label)}</button>`,
-                ).join('')}
-              </div>
-            </div>
-            <!-- Persistent live region: only its content changes. -->
-            <div class="viewer-status" data-viewer-status role="status"></div>
-            <button class="button button--secondary" type="button" data-viewer-retry hidden>Reintentar</button>
+            ${avatarViewer({ label: BASE_MODEL_LABEL })}
             <span class="badge badge--ar" data-avatar-badge data-viewer-help>Avatar 3D</span>
             <h2 id="body-stage-title" class="card__title">Tu avatar 3D</h2>
             <p class="card__text" data-viewer-help>Arrástralo para girarlo y pellizca la pantalla o usa la rueda del ratón para acercarlo.</p>
@@ -276,8 +117,15 @@ export function createBodyView(initialMode = '3d') {
       const avatarLimits = container.querySelector('[data-avatar-limits]')
       let disposed = false
 
-      /** Latest measurements for the avatar, or null for the base model; also fills its texts. */
-      async function loadMeasurements() {
+      function showLimits([{ zones }]) {
+        const text = avatarLimitsText(zones)
+        avatarLimits.innerHTML = text
+          ? notice({ tone: 'info', title: 'El modelo no llega a todas tus medidas', text })
+          : ''
+      }
+
+      /** The avatar with the latest measurements, or the base model; also fills its texts. */
+      async function loadScene() {
         let latest = null
         let text =
           'Todavía no hay medidas guardadas, así que ves el modelo base, igual para todas las personas. Cuando registres las tuyas, el avatar se ajustará a ellas.'
@@ -295,15 +143,18 @@ export function createBodyView(initialMode = '3d') {
           avatarBadge.textContent = latest ? 'Representación aproximada' : 'Modelo base genérico'
           avatarText.textContent = text
         }
-        return latest && withoutDates(latest)
+        return latest
+          ? {
+              people: [withoutDates(latest)],
+              label: FITTED_MODEL_LABEL,
+              announcement: 'Avatar cargado y ajustado a tus medidas.',
+              onFit: showLimits,
+            }
+          : { people: [], label: BASE_MODEL_LABEL, announcement: 'Modelo 3D cargado.' }
       }
 
-      const cleanupViewer = mountAvatarViewer(container, loadMeasurements(), ({ zones }) => {
-        const text = avatarLimitsText(zones)
-        avatarLimits.innerHTML = text
-          ? notice({ tone: 'info', title: 'El modelo no llega a todas tus medidas', text })
-          : ''
-      })
+      const scene = loadScene()
+      const viewer = mountAvatarViewer(container, () => scene)
 
       checkArSupport().then((status) => {
         if (disposed || !arStatusSlot) return
@@ -321,7 +172,7 @@ export function createBodyView(initialMode = '3d') {
         disposed = true
         cancelSummary()
         cleanupTabs()
-        cleanupViewer()
+        viewer.dispose()
       }
     },
   }
