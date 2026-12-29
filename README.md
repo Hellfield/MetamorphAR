@@ -1,10 +1,12 @@
-# MetamorphAR
+# Silhouette
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
 > **Estado:** v0.4.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Mi cuerpo muestra un **modelo 3D base genérico** que se puede girar, acercar y ver de frente, de lado y de espalda; **todavía no se deforma según las medidas** (v0.5.0). Aún no tiene gráficas ni RA y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
-MetamorphAR no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
+Silhouette no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
+
+**Nombre anterior:** la app se llamaba MetamorphAR. Conservan ese nombre el repositorio, la dirección web, los archivos del modelo 3D y el almacenamiento local, para no romper enlaces ni dejar atrás los registros ya guardados.
 
 **Versión web de prueba:** <https://hellfield.github.io/MetamorphAR/> (se publica automáticamente desde `main`).
 
@@ -91,10 +93,10 @@ MetamorphAR/
 ├── vite.config.js             Ruta base (variable BASE_PATH para GitHub Pages)
 ├── .github/workflows/         Publicación automática en GitHub Pages
 ├── public/
-│   ├── favicon.svg            Favicon (versión simplificada del logotipo)
+│   ├── favicon.svg            Favicon (símbolo reducido sobre Verde)
 │   ├── brand/                 Logotipo en SVG (vertical, horizontal e isotipo)
 │   ├── assets/models/         GLB optimizado del avatar (npm run model:build)
-│   └── licenses/              Licencias de fuentes y librerías (se publican con el build)
+│   └── licenses/              Licencias de la fuente y las librerías (se publican con el build)
 ├── modelos app/               Fuentes del avatar: solo el script de shape keys y sus notas están en git
 ├── docs/
 │   ├── DEVELOPMENT.md         Decisiones técnicas y registro de pruebas
@@ -102,6 +104,7 @@ MetamorphAR/
 └── src/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
+    ├── assets/                Imagen del modelo base y recursos gráficos de la marca (cinta métrica y alas)
     ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
     ├── services/              IndexedDB (storage.js), registros de medidas, preferencias de interfaz (localStorage) y validación de medidas
     ├── state/                 Borradores temporales en memoria (formulario → revisión)
@@ -119,10 +122,10 @@ Cada vista exporta `{ title, render(container) }` y, si ocupa toda la pantalla s
 
 ## Sistema de diseño
 
-- Colores de marca: turquesa `#249D8F`, menta `#83C5BE` y azul tecnológico `#526FE5`, sobre fondo claro `#F5F7FA`.
-- Para texto y botones se usan variantes oscuras (`#16796E` y `#4058C9`), porque los colores de marca no alcanzan el contraste WCAG AA de 4.5:1 en texto normal. Detalles en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-- El turquesa es el color de acción (botones, selección, foco). El azul `#526FE5` se reserva para lo relacionado con 3D y RA; los avisos informativos y las etiquetas de estado son neutros.
-- Tipografía: Manrope (títulos) e Inter (interfaz y números), servidas localmente.
+- Colores principales: Verde `#005A2A`, Verde profundo `#00411E` y Amarillo `#FFD953`. De apoyo: Niebla `#F5F8F4` (fondo), Verde suave `#DEEFE0` y Pizarra `#536458` (texto secundario).
+- El Verde es el color de acción (botones, selección, foco) y el Verde profundo, el del texto. El Amarillo solo se usa como relleno, con Verde profundo encima: es el color de la cinta métrica y de lo relacionado con 3D y RA. Los avisos informativos y las etiquetas de estado son neutros. Contrastes en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- Recursos gráficos: la cinta métrica y las alas ampliadas del símbolo, uno como protagonista en cada pantalla.
+- Tipografía: Manrope, servida localmente, en todos los textos y números.
 - Diseño *mobile-first* con referencia de 390 × 844 px, tamaños en `rem` (respetan el tamaño de texto del usuario), áreas táctiles de al menos 48 px y `prefers-reduced-motion`.
 
 ## Privacidad
@@ -139,9 +142,9 @@ Las medidas confirmadas se guardan en IndexedDB, solo en el navegador del dispos
 - El visor 3D se probó con WebGL por software en Chrome *headless* dentro de un entorno virtual; falta probarlo en Edge de escritorio y en un teléfono (rendimiento, gestos táctiles y memoria).
 - El modelo 3D es el mismo para todas las personas: todavía no se deforma según las medidas, y los rangos de sus *shape keys* no están calibrados en centímetros (v0.5.0).
 - En pantallas táctiles, arrastrar sobre el modelo lo gira en lugar de desplazar la página; para desplazarse hay que tocar fuera del escenario. El zoom se centra en la mitad del cuerpo.
-- Inicio sigue mostrando la silueta provisional, no el modelo 3D.
+- Inicio muestra una imagen fija del modelo base, no el visor 3D.
 - Si `npm ci` falla con `EPERM`, probablemente hay un servidor de Vite abierto (`npm run dev` o `npm run preview`) que bloquea un binario de `node_modules`: ciérralo y repite.
 
 ## Licencias
 
-Las fuentes Inter y Manrope se distribuyen bajo la SIL Open Font License 1.1, y Three.js y el decodificador de meshoptimizer bajo la licencia MIT. El modelo base del avatar deriva de *Human Base Meshes* de Blender Studio (CC0). Ver [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md). Las imágenes y GIF de Gym visual del dataset de ejercicios no se usan.
+La fuente Manrope se distribuye bajo la SIL Open Font License 1.1, y Three.js y el decodificador de meshoptimizer bajo la licencia MIT. El modelo base del avatar deriva de *Human Base Meshes* de Blender Studio (CC0). Ver [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md). Las imágenes y GIF de Gym visual del dataset de ejercicios no se usan.

@@ -1,6 +1,6 @@
 # Avisos de terceros
 
-Software y recursos de terceros que MetamorphAR distribuye o usa para construirse. Actualizar esta lista cada vez que se agregue, quite o actualice una dependencia.
+Software y recursos de terceros que Silhouette distribuye o usa para construirse. Actualizar esta lista cada vez que se agregue, quite o actualice una dependencia.
 
 ## Distribuidos con la aplicación
 
@@ -8,17 +8,16 @@ Estos recursos se incluyen en el build (`dist/`) y en futuras versiones móviles
 
 | Recurso | Versión | Licencia | Autoría | Texto de la licencia |
 |---|---|---|---|---|
-| Inter (fuente variable), vía `@fontsource-variable/inter` | 5.3.1 | SIL Open Font License 1.1 | © 2016 The Inter Project Authors — <https://github.com/rsms/inter> | [public/licenses/Inter-OFL-1.1.txt](../public/licenses/Inter-OFL-1.1.txt) |
 | Manrope (fuente variable), vía `@fontsource-variable/manrope` | 5.3.2 | SIL Open Font License 1.1 | © 2019 The Manrope Project Authors — <https://github.com/googlefonts/manrope> | [public/licenses/Manrope-OFL-1.1.txt](../public/licenses/Manrope-OFL-1.1.txt) |
 | Three.js (`three`): motor 3D, `GLTFLoader` y `OrbitControls` | 0.187.0 | MIT | © 2010-2026 three.js authors — <https://github.com/mrdoob/three.js> | [public/licenses/three.js-MIT.txt](../public/licenses/three.js-MIT.txt) |
 | Decodificador de meshoptimizer (`three/addons/libs/meshopt_decoder.module.js`, incluido en `three`) | 1.1 | MIT | © 2016-2026 Arseny Kapoulkine — <https://github.com/zeux/meshoptimizer> | [public/licenses/meshoptimizer-MIT.txt](../public/licenses/meshoptimizer-MIT.txt) |
 | Modelo base del avatar (`public/assets/models/metamorphar-avatar-base.glb`), derivado de *Human Base Meshes* | 1.4.1 (paquete de origen) | CC0 1.0 (dominio público) | Blender Studio — <https://www.blender.org/download/demo/asset-bundles/human-base-meshes/> | No requiere aviso; se acredita igualmente |
 
-La OFL 1.1 permite usar, incluir y redistribuir las fuentes siempre que cada copia vaya acompañada del aviso de copyright y de la licencia. Por eso los textos de las licencias se copian en `public/licenses/` y se publican junto con el build. Las fuentes no se venden por separado ni se modifican.
+La OFL 1.1 permite usar, incluir y redistribuir la fuente siempre que cada copia vaya acompañada del aviso de copyright y de la licencia. Por eso el texto de la licencia se copia en `public/licenses/` y se publica junto con el build. La fuente no se vende por separado ni se modifica.
 
 La licencia MIT también exige conservar el aviso de copyright en las copias. El build minificado de Vite no conserva los comentarios de licencia de Three.js ni de meshoptimizer, así que sus textos se copian en `public/licenses/` y se enlazan desde Perfil › Acerca de.
 
-**Modelo del avatar.** MetamorphAR mezcla al 50 % los cuerpos `GEO-body_female_realistic` y `GEO-body_male_realistic` del paquete *Human Base Meshes* v1.4.1 de Blender Studio y les añade 14 *shape keys* propias (ver `modelos app/MetamorphAR_avatar_base_NOTAS.md`). El paquete se publica bajo CC0, según la página de descarga de blender.org y el anuncio de su lanzamiento ([CG Channel, 2023](https://www.cgchannel.com/2023/06/download-blender-studios-free-human-base-meshes/)). CC0 no obliga a atribuir la obra, pero se acredita su origen en este archivo y en la app.
+**Modelo del avatar.** Silhouette mezcla al 50 % los cuerpos `GEO-body_female_realistic` y `GEO-body_male_realistic` del paquete *Human Base Meshes* v1.4.1 de Blender Studio y les añade 14 *shape keys* propias (ver `modelos app/MetamorphAR_avatar_base_NOTAS.md`). El paquete se publica bajo CC0, según la página de descarga de blender.org y el anuncio de su lanzamiento ([CG Channel, 2023](https://www.cgchannel.com/2023/06/download-blender-studios-free-human-base-meshes/)). CC0 no obliga a atribuir la obra, pero se acredita su origen en este archivo y en la app.
 
 ## Herramientas de desarrollo (no se distribuyen)
 
@@ -30,9 +29,9 @@ La licencia MIT también exige conservar el aviso de copyright en las copias. El
 
 ## Recursos propios
 
-- Iconos de interfaz (`src/components/icons.js`): dibujados originalmente para MetamorphAR.
-- Logotipo (`public/brand/`) y favicon (`public/favicon.svg`): versión plana del logotipo del proyecto, dibujada para MetamorphAR. El nombre usa contornos de la fuente Manrope (OFL 1.1, que no restringe su uso en logotipos ni gráficos).
-- Facetas de las portadas (`src/assets/facetas.svg`), cinta métrica (CSS) e ilustraciones de la bienvenida (SVG en `src/views/onboarding.js` y `src/components/avatarStage.js`): dibujadas para MetamorphAR a partir de los recursos gráficos del manual de marca.
+- Iconos de interfaz (`src/components/icons.js`): dibujados originalmente para esta aplicación.
+- Logotipo (`public/brand/`) y favicon (`public/favicon.svg`): trazado vectorial del logotipo Silhouette, a partir de la imagen que entregó el autor. El símbolo y las letras del nombre son curvas propias; no usan los contornos de ninguna fuente.
+- Alas de la portada (`src/assets/alas.svg`), cinta métrica (`src/assets/cinta*.svg`) e ilustraciones de la bienvenida (SVG en `src/views/onboarding.js` y `src/components/avatarStage.js`): dibujadas para la aplicación a partir de los recursos gráficos del manual de marca.
 - Imagen del modelo base en Inicio (`src/assets/avatar-base-frente.webp`): render propio, hecho con el visor de la app, del modelo base del avatar, que deriva de *Human Base Meshes* (CC0 1.0, ver arriba).
 
 ## Recursos excluidos

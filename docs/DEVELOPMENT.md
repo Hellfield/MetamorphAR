@@ -1,6 +1,8 @@
-# Desarrollo de MetamorphAR
+# Desarrollo de Silhouette
 
 Registro de decisiones técnicas y de las pruebas realizadas. Distingue lo que se implementó de lo que se verificó.
+
+La app se llamó MetamorphAR hasta el 2026-12-28; las entradas anteriores conservan ese nombre, sus colores y sus fuentes.
 
 ## Entorno
 
@@ -222,6 +224,36 @@ El autor pidió más detalles estéticos para que la interfaz no se viera tan ap
 - **Contraste** de las combinaciones nuevas: Menta suave sobre Turquesa profundo 4.60:1, Turquesa profundo sobre Menta suave 4.60:1, Pizarra sobre Niebla 5.82:1, Grafito sobre Menta (selección) 7.22:1 y el icono blanco sobre su fondo en la tarjeta principal 3.87:1 (objeto gráfico, mínimo 3:1). El texto sobre las facetas se midió en los píxeles reales del fondo de cada línea: mínimo 4.93:1.
 - **Limitaciones.** La imagen de Inicio es el modelo base; cuando el avatar refleje medidas (v0.5.0) habrá que sustituirla por el visor o por una imagen del avatar de la persona. A 320 × 568 px la bienvenida necesita desplazar unos 40 px. Las pruebas se hicieron en un entorno virtual con Edge sin interfaz; falta probar en un teléfono real.
 
+### 2026-12-28 — Cambio de marca: Silhouette
+
+El autor cambió el nombre y el logotipo de la aplicación: MetamorphAR pasa a llamarse **Silhouette**, con la versión verde y amarilla del logotipo (una mariposa formada por dos cintas, una de ellas una cinta métrica). La app sigue el manual de marca 2.0. Se trabajó en la rama `feat/marca-silhouette`, que parte de `feat/detalles-esteticos`. No cambian las rutas, los datos ni las funciones. Esta entrada sustituye los colores, las fuentes y los recursos gráficos de las anteriores, que se conservan como historial.
+
+- **Nombre.** Cambia en todas las pantallas, el título de la página, la descripción, la carga inicial (`index.html`), los avisos y `package.json`.
+- **Lo que conserva el nombre anterior, a propósito.** La base de datos local (`metamorphar`) y la preferencia `metamorphar:onboardingCompleted`: renombrarlas dejaría sin sus registros a quien ya usa la app. También el repositorio, la dirección de GitHub Pages (`/MetamorphAR/`) y los archivos del modelo 3D. Si más adelante se renombra el repositorio, hay que cambiar `BASE_PATH` en el flujo de publicación, y la dirección web anterior deja de funcionar (GitHub no redirige las páginas de proyecto).
+- **Logotipo.** `public/brand/silhouette-vertical.svg` (carga inicial y entrada), `silhouette-horizontal.svg` (portada de Inicio y bienvenida, a 32 px de alto) y `silhouette-isotipo.svg` (para usos futuros). La versión horizontal usa el dibujo reducido del manual, sin las marcas de la cinta, porque a ese tamaño se empastan. El favicon es el símbolo reducido sobre un cuadrado Verde. Son trazados: no dependen de ninguna fuente. Ningún texto entra en su zona de seguridad (4x, página 15 del manual).
+- **Paleta.** Tres colores principales (Verde `#005A2A`, Verde profundo `#00411E`, Amarillo `#FFD953`) y tres de apoyo (Niebla `#F5F8F4`, Verde suave `#DEEFE0`, Pizarra `#536458`). El Verde tiene contraste suficiente para cualquier tamaño de texto, así que desaparecen las variantes `-strong`; los tokens `--color-ar*` y `--color-secondary` se reemplazan por `--color-accent` (Amarillo). Las líneas y los bordes son Pizarra aclarada. `--color-error` no cambia: es funcional, no de marca.
+- **Tipografía.** Solo Manrope. Se quitaron `@fontsource-variable/inter`, su licencia y las variables `--font-heading` y `--font-body` (queda `--font-family`). Las cifras siguen alineadas con `tabular-nums`, que Manrope incluye.
+- **Cinta métrica.** Pasa de ser una regla dibujada con degradados a la cinta del logotipo: banda Amarilla con una marca larga y una corta por turno, en las mismas proporciones (`src/assets/cinta.svg`, `cinta-vertical.svg`). Va bajo el título de Progreso, Entrenamiento, Perfil y el formulario de medidas, como eje del marco de la gráfica, al pie de la portada de entrada y, en vertical, junto al avatar en Inicio y Mi cuerpo, donde reemplaza las esquinas del visor. El *canvas* del visor 3D ocupa el espacio a la derecha de la cinta.
+- **Cintura del avatar.** El anillo es ahora la misma cinta: la mitad de atrás, en sombra, pasa por detrás del cuerpo y la de delante lleva las marcas. Conserva la animación de entrada.
+- **Portada de Inicio.** Las facetas se reemplazan por las alas del símbolo ampliadas (`src/assets/alas.svg`). Los textos no quedan encima de ellas: el subtítulo va en dos líneas y, con el texto agrandado en un teléfono, las alas se ocultan.
+- **Bienvenida.** En el paso 2 la cinta se cierra en un círculo alrededor del modelo (`src/assets/cinta-circular.svg`), y en el paso 3 los tres registros se apoyan en ella.
+- **Recuadros de medidas.** En teléfonos de menos de 360 px pasan de tres a dos columnas: los valores de tres cifras, como 171,5, se salían del recuadro (también ocurría con Inter).
+
+| Combinación | Razón | Texto normal (4.5:1) | Texto grande / UI (3:1) |
+|---|---:|:---:|:---:|
+| `#00411E` texto sobre `#F5F8F4` fondo | 11.05 | ✅ | ✅ |
+| `#00411E` texto sobre `#DEEFE0` Verde suave | 9.88 | ✅ | ✅ |
+| `#00411E` texto sobre `#FFD953` Amarillo | 8.62 | ✅ | ✅ |
+| `#005A2A` Verde sobre blanco, o blanco sobre Verde | 8.41 | ✅ | ✅ |
+| `#005A2A` Verde sobre `#DEEFE0` Verde suave | 7.02 | ✅ | ✅ |
+| `#536458` Pizarra sobre blanco | 6.30 | ✅ | ✅ |
+| `#536458` Pizarra sobre `#F5F8F4` fondo | 5.89 | ✅ | ✅ |
+| `#536458` Pizarra sobre `#DEEFE0` Verde suave | 5.26 | ✅ | ✅ |
+| `#8A968D` borde de campos sobre blanco | 3.08 | no se usa en texto | ✅ |
+| `#FFD953` Amarillo sobre blanco | 1.37 | ❌ | ❌ |
+
+**Limitaciones.** Las pruebas se hicieron en un entorno virtual con Chrome sin interfaz; falta ver los colores y la cinta en un teléfono real.
+
 ## Registro de pruebas
 
 Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba no forman parte del repositorio.
@@ -322,6 +354,13 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-20 | Inicio no descarga Three.js ni el GLB (solo la imagen WebP del modelo) | ✅ |
 | 2026-12-20 | `npm run build` y compilación con `BASE_PATH=/MetamorphAR/`: la imagen del modelo se publica con *hash* bajo `/MetamorphAR/assets/`, las facetas van incrustadas en el CSS, y Inicio, la entrada, la bienvenida y Mi cuerpo cargan sin errores con `vite preview` bajo `/MetamorphAR/` | ✅ |
 | 2026-12-20 | Detector automático de antipatrones de diseño (skill *impeccable*) sobre los archivos cambiados | ✅ sin hallazgos |
+| 2026-12-28 | Marca Silhouette: bienvenida, entrada, Inicio, Mi cuerpo (3D y RA), Progreso, formulario de medidas, Entrenamiento y Perfil a 320, 390, 430, 768 y 1280 px, y a 390 px con texto al 200 %; Inicio, Mi cuerpo, Progreso y entrada también a 320 y 1280 px con texto al 200 %: sin desbordamiento horizontal ni errores de consola | ✅ |
+| 2026-12-28 | Recorrido con datos sintéticos a 320, 390 y 1280 px: bienvenida → entrada → dos registros → Inicio, evolución e historial; el visor 3D carga y cambia de vista; las tres licencias enlazadas en Perfil responden 200; solo hay peticiones al propio servidor | ✅ tras pasar los recuadros de medidas a dos columnas a 320 px |
+| 2026-12-28 | Un registro guardado con la versión anterior sigue en Historial al abrir la nueva en el mismo navegador, y la bienvenida no vuelve a aparecer | ✅ |
+| 2026-12-28 | Compilación con `BASE_PATH=/MetamorphAR/`: el recorrido completo funciona bajo `/MetamorphAR/`, con logotipos, licencias y modelo 3D | ✅ |
+| 2026-12-28 | Portada de Inicio de 320 a 600 px con texto de 16 a 32 px (25 combinaciones): ningún texto queda sobre las alas | ✅ |
+| 2026-12-28 | Bienvenida a 320 × 640, 360 × 640, 375 × 667, 390 × 844 y 1280 × 800 px: cada paso cabe sin desplazar | ✅ a 320 × 568 desplaza 42 px, como antes |
+| 2026-12-28 | Teclado: foco visible en "Registrar medidas", "Ver en 3D" y la barra inferior. Animación de la cinta en el paso 1. `npm run dev`: la galería `#/dev/componentes` funciona | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 
