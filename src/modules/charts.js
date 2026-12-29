@@ -4,12 +4,24 @@
  * is smoothed or predicted. Chart.js is imported only here, and Progreso loads
  * this module when there is something to draw.
  */
-import { Chart, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js'
+import { Chart, Interaction, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js'
 import { formatMeasurement } from '../services/anthropometry.js'
 import { dateTicks, valueRange } from '../utils/chartScale.js'
 import { dayNumber, formatIsoDate, isoFromDayNumber } from '../utils/date.js'
 
 Chart.register(LineController, LineElement, LinearScale, PointElement, Tooltip)
+
+/** What the pointer reads: the nearest date, with every value recorded that day. */
+Interaction.modes.nearestDay = (chart, event, _options, useFinalPosition) => {
+  const [nearest] = Interaction.modes.nearest(chart, event, { axis: 'x', intersect: false }, useFinalPosition)
+  if (!nearest) return []
+  const { datasetIndex } = nearest
+  const { data } = chart.data.datasets[datasetIndex]
+  return chart
+    .getDatasetMeta(datasetIndex)
+    .data.map((element, index) => ({ element, datasetIndex, index }))
+    .filter(({ index }) => data[index].x === data[nearest.index].x)
+}
 
 /** Longer time axes show the year in their dates. */
 const DAYS_WITHOUT_YEAR = 300
@@ -141,7 +153,7 @@ export function drawEvolution(canvas, { points, from, to }, unit) {
     options: {
       animation: false,
       maintainAspectRatio: false,
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      interaction: { mode: 'nearestDay' },
       layout: { padding: { top: 0.5 * rem, right: 0.5 * rem } },
       scales: {
         x: {
