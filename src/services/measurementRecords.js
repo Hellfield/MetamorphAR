@@ -218,3 +218,15 @@ export function latestValues(records) {
   }
   return /** @type {Record<MeasurementKey, LatestValue | null>} */ (latest)
 }
+
+/**
+ * The same combination without its dates: the measurements the avatar takes its
+ * shape from. A measurement never recorded is null.
+ * @param {ReturnType<typeof latestValues>} latest
+ * @returns {MeasurementValues}
+ */
+export function withoutDates(latest) {
+  return cleanMeasurements(
+    Object.fromEntries(Object.entries(latest).map(([key, entry]) => [key, entry?.value])),
+  )
+}
