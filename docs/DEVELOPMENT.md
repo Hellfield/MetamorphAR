@@ -311,9 +311,44 @@ Por eso el alcance depende de si hay un peso registrado: una cintura de 125 cm s
 - La cinta se coloca a una altura fija del modelo, que solo cambia con la estatura.
 - Las pruebas de pantalla se hicieron con Edge sin interfaz. Falta medir el rendimiento y probar los gestos en un teléfono.
 
+### 2026-12-29 — Gráfica y comparación de dos fechas (v0.6.0)
+
+Progreso dibuja la evolución de cada medida y compara dos registros con sus avatares (sección 5.2 de la guía). Es la segunda etapa del plan aprobado por el autor; se trabajó en la rama `feat/grafica-y-comparacion`.
+
+**Evolución**
+
+- **Chart.js 4.6.3** (MIT), prevista en la guía. Se importan solo las piezas de una gráfica de líneas (163 kB minificados, 58 kB con gzip) y se descargan cuando hay dos valores que dibujar: sin registros no se descargan.
+- **Qué se dibuja.** Un punto por cada registro que tiene esa medida dentro del periodo. Las líneas son rectas y solo unen los puntos: no hay curvas suavizadas, tendencia ni predicción, y los días sin registro no se rellenan. Con más de 20 valores va la línea sola, porque los puntos la tapaban.
+- **Eje de fechas.** Es lineal, en días, así que la distancia entre dos puntos es el tiempo real entre ellos. Usa números de día en lugar del eje de tiempo de Chart.js, que obliga a instalar además un adaptador de fechas. En Semana, Mes y Trimestre llega hasta hoy, para que un valor antiguo no parezca reciente.
+- **La cinta métrica es ese eje**, como en el estado vacío: cada fecha escrita cae en una marca larga.
+- **Eje de valores.** No empieza en cero, porque los cambios de un cuerpo no se verían, pero abarca al menos 5 kg o 5 cm para que unas décimas no parezcan un cambio grande.
+- **Lectura.** Al tocar la gráfica o pasar el ratón se lee el día más cercano, con todos los valores de ese día.
+- **Cambio.** Es el último valor menos el primero del periodo, con su signo. Ni la gráfica ni las cifras usan colores que califiquen un cambio como bueno o malo.
+- **Con menos de dos valores** no hay gráfica ni cambio. El mensaje dice cuántos registros hay en el periodo y si en todo el historial hay más.
+- **Accesibilidad.** Un lector de pantalla no lee un *canvas*, así que los mismos valores están en una tabla desplegable y al cambiar de medida o de periodo se anuncia un resumen. Las letras de la gráfica crecen con el texto del navegador hasta el 150 %, porque más grandes las fechas se chocan en un teléfono; la tabla crece por completo.
+- **Línea de tiempo.** La guía la pide para esta versión. La cubren el eje de fechas y Historial, ordenado por fecha; no hay una pantalla aparte.
+
+**Comparar**
+
+- **Fechas.** Se eligen entre los registros guardados y empieza con el más antiguo y el más reciente. La primera siempre es anterior a la segunda, para que el cambio se lea siempre en el mismo sentido. Si una elección rompe ese orden, la otra fecha pasa al registro más cercano que lo cumple y la pantalla lo dice. Los registros de un mismo día se numeran.
+- **Qué da forma a los avatares.** Solo lo que se midió en las dos fechas. Una zona medida una sola vez se vería distinta solo porque a la otra figura le falta el dato, como si el cuerpo hubiera cambiado. La pantalla nombra las medidas usadas y dice cómo queda el resto de la figura.
+- **Estatura.** Es la excepción, porque en una persona adulta casi no cambia. Si falta en alguna de las fechas, las dos figuras usan la misma: la más reciente de esas dos fechas o, si ninguna la tiene, la más reciente del historial. La pantalla dice de qué día es, y la tabla no la presenta como medida ese día.
+- **Una sola cámara.** Las dos figuras se dibujan con el mismo modelo, la misma cámara, la misma escala y el mismo giro, en un *canvas* dividido en dos columnas. Basta un contexto WebGL, y los navegadores limitan cuántos puede haber abiertos. Cambiar una fecha conserva el giro y el zoom, y no altera el tamaño de la otra figura.
+- **Tabla de cambios.** Muestra el valor de cada fecha y la diferencia. Si falta uno, dice "Sin registro" y no hay diferencia.
+- **Sin nada en común.** Si las dos fechas no comparten ninguna medida además de la estatura, no se dibujan avatares y se explica por qué; la tabla sigue.
+- **Solo registros reales.** No hay cuerpos hipotéticos ni predicciones. La pantalla avisa de que las figuras son aproximadas y de que un cambio de pocos centímetros casi no se nota en ellas.
+
+**En el código.** Los cálculos están en `src/services/evolution.js`, `src/services/comparison.js` y `src/utils/chartScale.js`, sin interfaz. `src/modules/charts.js` es el único archivo que importa Chart.js. `src/components/avatarViewer.js` es el visor que comparten Mi cuerpo y Comparar, y `avatar3d.js` acepta las medidas de una o de varias figuras. El esquema de los registros no cambia y no se guarda nada nuevo.
+
+**Limitaciones**
+
+- Falta probar en un teléfono la lectura de la gráfica con el dedo y la fluidez de los dos avatares. Tampoco se ha probado con un lector de pantalla real ni en Firefox o Safari.
+- El avatar de una fecha en Comparar puede no ser igual al de Mi cuerpo, que combina el último valor de cada medida.
+- Dos figuras parecidas no significan que el cuerpo no haya cambiado: el modelo solo conoce la estatura, el peso y cinco contornos.
+
 ## Registro de pruebas
 
-Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba de pantalla no forman parte del repositorio. Desde la v0.5.0, las pruebas automáticas del avatar están en `tests/` y se ejecutan con `npm test`.
+Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado mediante Chrome DevTools Protocol, sobre el build de producción (`npm run preview`). Desde el 2026-12-14 las pruebas se hacen en un entorno virtual (Linux) con Chrome *headless*. Los scripts de prueba de pantalla no forman parte del repositorio. Las pruebas automáticas, del avatar desde la v0.5.0 y de la evolución y la comparación desde la v0.6.0, están en `tests/` y se ejecutan con `npm test`.
 
 | Fecha | Prueba | Resultado |
 |---|---|---|
@@ -431,6 +466,17 @@ Pruebas automatizadas ad hoc con Microsoft Edge en modo *headless*, controlado m
 | 2026-12-28 | Inicio no cambia de alto mientras dibuja el avatar; con `prefers-reduced-motion` no hay animaciones | ✅ tras fijar el alto de la vista previa, que saltaba 20 px |
 | 2026-12-28 | Bienvenida, que reutiliza la imagen del modelo, a 320 × 640, 360 × 640, 375 × 667, 390 × 844, 430 × 932 y 1280 × 800 px: cada paso cabe sin desplazar | ✅ a 320 × 568 desplaza 42 px, como antes |
 | 2026-12-28 | Compilación con `BASE_PATH=/MetamorphAR/` y `npm run dev`: Inicio y Mi cuerpo muestran el avatar, el GLB se pide bajo la ruta base y no hay peticiones a otros sitios; la galería `#/dev/componentes` funciona | ✅ |
+| 2026-12-28 | v0.6.0, compilación con `BASE_PATH=/MetamorphAR/` y `npm run dev`: la gráfica y la comparación funcionan, las cinco licencias enlazadas en Perfil responden 200 y no hay peticiones a otros sitios | ✅ |
+| 2026-12-28 | v0.6.0, con la tarjeta gráfica del equipo: la gráfica aparece en 0,2 s, los dos avatares en 0,9 s y al cambiar una fecha en 0,3 s; al girarlos, un fotograma cada 8,3 ms (mediana) y 8,8 ms como máximo | ✅ falta en un teléfono |
+| 2026-12-28 | v0.6.0, Inicio y Mi cuerpo con el visor compartido, a 320 y 390 px y a 390 px con texto al 200 %: pantallas, descargas, recorrido de registrar, editar y borrar, fallos de carga, 24 visitas alternas y `prefers-reduced-motion` | ✅ sin cambios respecto a la v0.5.0 |
+| 2026-12-29 | v0.6.0, `npm test`: valores de cada periodo, escalas de la gráfica, elección de las dos fechas, diferencias y forma de los avatares, además de las pruebas anteriores. `npm audit --omit=dev` | ✅ 49/49 y ninguna vulnerabilidad conocida |
+| 2026-12-29 | Progreso (Edge sin interfaz, WebGL por software, `vite preview`, datos sintéticos) a 320, 390, 430 y 1280 px, a 844 × 390 px, y a 320 y 390 px con texto al 200 %; sin registros, con uno, con un historial y con los valores más largos: sin desbordamiento horizontal ni errores de consola, y áreas táctiles de 48 px o más | ✅ 28/28 |
+| 2026-12-29 | Descargas: con uno o ningún registro no se piden ni Chart.js ni Three.js ni el GLB; Evolución pide solo Chart.js; Comparar pide el GLB una vez y usa un solo *canvas* | ✅ |
+| 2026-12-29 | Gráfica: ocupa su lugar aunque se cree en una pestaña oculta, sigue el ancho de la pantalla y se lee con el ratón y con toques simulados, también con dos registros del mismo día | ✅ tras mostrar todos los valores del día, porque solo aparecía uno |
+| 2026-12-29 | Comparar: empieza con la fecha más antigua y la más reciente; corrige y avisa si se cruzan; un botón gira los dos avatares; cambiar una fecha conserva giro, zoom y escala. Dos figuras de 150 y 180 cm miden 363 y 436 px, la misma proporción (0,833) | ✅ |
+| 2026-12-29 | Fechas sin medidas en común, medidas fuera del modelo, registros del mismo día y borrado de registros hasta quedar uno: la gráfica y la comparación se actualizan y dicen qué falta | ✅ |
+| 2026-12-29 | Sin WebGL, con el GLB sin responder (y luego Reintentar con otras fechas), con Chart.js sin responder y con IndexedDB ilegible: la pantalla explica qué pasó y las cifras siguen disponibles cuando se pueden leer | ✅ |
+| 2026-12-29 | Teclado: orden de foco, flechas para cambiar de medida, tabla con Enter y fechas sin perder el foco. Tras 10 visitas, o al salir mientras carga, no quedan *canvas* | ✅ |
 
 ### Incidencia conocida: carpeta dentro de OneDrive
 

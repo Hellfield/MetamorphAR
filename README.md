@@ -2,7 +2,7 @@
 
 Aplicación móvil de seguimiento antropométrico: registro de medidas corporales y visualización de su evolución con modelos 3D deformables y realidad aumentada (RA). Prototipo evolutivo de un trabajo de grado.
 
-> **Estado:** v0.5.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Mi cuerpo muestra un **avatar 3D que toma la forma de esas medidas** y se puede girar, acercar y ver de frente, de lado y de espalda. Es una representación aproximada, sin validar con personas. Aún no tiene gráficas ni RA y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
+> **Estado:** v0.6.0, prototipo web navegable que **guarda las medidas en el navegador del dispositivo** (IndexedDB): registrar, ver el historial, editar y borrar. Inicio, Mi cuerpo y Progreso muestran los valores guardados. Mi cuerpo muestra un **avatar 3D que toma la forma de esas medidas** y se puede girar, acercar y ver de frente, de lado y de espalda. Progreso dibuja la **evolución de cada medida** y **compara dos fechas**, con sus avatares lado a lado y sus diferencias. El avatar es una representación aproximada, sin validar con personas. Aún no tiene rutinas ni RA y no implementa autenticación. Las pantallas pendientes lo indican explícitamente; no se muestran datos inventados.
 
 Silhouette no es una herramienta médica ni de diagnóstico, y no estima la composición corporal.
 
@@ -22,7 +22,7 @@ npm install        # instala las dependencias
 npm run dev        # servidor de desarrollo: http://localhost:5173
 npm run build      # build de producción en dist/
 npm run preview    # sirve dist/ localmente: http://localhost:4173
-npm test           # pruebas del avatar en Node.js, sin navegador
+npm test           # pruebas de los cálculos y del avatar en Node.js, sin navegador
 npm run model:build  # regenera el GLB optimizado del avatar (ver "Modelo 3D")
 ```
 
@@ -67,7 +67,7 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 | Mi cuerpo: selector 3D / RA, comprobación real de compatibilidad con WebXR (sin iniciar la RA) y panel con las 7 medidas guardadas | Prueba de RA en un dispositivo compatible con ARCore (aplazada) |
 | Visor 3D (v0.4.0) con Three.js: rotación, zoom, vistas de frente, lado y espalda, carga diferida y estados de carga, error y sin WebGL | Prueba del visor en un teléfono real |
 | Avatar según las medidas (v0.5.0): forma ajustada a la estatura y los contornos guardados, avisos de zonas sin medir o fuera del modelo, e imagen del avatar en Inicio | Comparación del avatar con personas |
-| Progreso: Evolución (primer y último valor y cambio por periodo, sin gráfica), Historial (editar y borrar) y Comparar (deshabilitado) | Gráficas con Chart.js y comparación de fechas (v0.6.0) |
+| Progreso (v0.6.0): Evolución, con una gráfica por medida y periodo; Historial (editar y borrar), y Comparar, con los avatares y las diferencias de dos fechas | Prueba de la gráfica y de la comparación en un teléfono real |
 | Entrenamiento: pestañas Explorar, Mis rutinas e Historial con estados vacíos; sin ejercicios ni imágenes | Unidades imperiales, objetivo personal, recordatorios y exportación de datos |
 | Perfil: perfil local, unidades (solo métrico), privacidad y permisos, borrado de todos los datos del dispositivo, funciones próximas y licencias | |
 
@@ -78,7 +78,7 @@ La página publicada es pública para cualquiera que tenga el enlace. La app no 
 | `#/inicio` | Inicio (ruta por defecto) |
 | `#/mi-cuerpo` | Mi cuerpo, pestaña 3D (visor del avatar) |
 | `#/mi-cuerpo/ra` | Mi cuerpo, pestaña de RA (compatibilidad; la RA aún no está implementada) |
-| `#/progreso` | Progreso: evolución, historial y comparación; `?seccion=historial` abre el historial |
+| `#/progreso` | Progreso: evolución, historial y comparación; `?seccion=historial` abre el historial y `?seccion=comparar`, la comparación |
 | `#/entrenamiento` | Entrenamiento: explorar, rutinas e historial (estados vacíos) |
 | `#/perfil` | Perfil: preferencias, privacidad, datos del dispositivo y licencias |
 | `#/medidas` | Registrar medidas: acción accesible desde Inicio, no es una pestaña |
@@ -109,16 +109,16 @@ MetamorphAR/
 ├── docs/
 │   ├── DEVELOPMENT.md         Decisiones técnicas y registro de pruebas
 │   └── THIRD_PARTY_NOTICES.md Licencias de terceros
-├── tests/                     Pruebas automáticas del avatar (npm test)
+├── tests/                     Pruebas automáticas de los cálculos y del avatar (npm test)
 └── src/
     ├── main.js                Punto de entrada: armazón y rutas
     ├── router.js              Router por hash
     ├── assets/                Imagen del modelo base y recursos gráficos de la marca (cinta métrica y alas)
-    ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos
-    ├── services/              IndexedDB (storage.js), registros de medidas, preferencias de interfaz (localStorage) y validación de medidas
+    ├── components/            Navbar, encabezado, estados, tarjetas, formularios, chips, pestañas, avisos, iconos, visor del avatar, evolución y comparación
+    ├── services/              IndexedDB (storage.js), registros de medidas, su evolución y comparación, preferencias de interfaz (localStorage) y validación de medidas
     ├── state/                 Datos temporales en memoria: borradores (formulario → revisión) e imagen del avatar
-    ├── modules/               Módulos especializados (ajuste del avatar a las medidas, visor 3D con Three.js, compatibilidad con WebXR)
-    ├── utils/                 Utilidades (escape de HTML, fechas, URL, detección de WebGL)
+    ├── modules/               Módulos especializados (ajuste del avatar a las medidas, visor 3D con Three.js, gráfica con Chart.js, compatibilidad con WebXR)
+    ├── utils/                 Utilidades (escape de HTML, fechas, escalas de la gráfica, URL, detección de WebGL)
     ├── views/                 Una vista por sección (+ galería de componentes, solo en desarrollo)
     └── styles/
         ├── variables.css      Tokens de diseño (colores, tipografía, espaciado…)
@@ -152,8 +152,10 @@ Las medidas confirmadas se guardan en IndexedDB, solo en el navegador del dispos
 - El avatar es aproximado. Dos personas con las mismas medidas ven la misma figura, que parte de un cuerpo neutro y simétrico. No se ha comparado con cuerpos reales.
 - En pantallas táctiles, arrastrar sobre el modelo lo gira en lugar de desplazar la página; para desplazarse hay que tocar fuera del escenario. El zoom se centra en la mitad del cuerpo.
 - Inicio muestra una imagen fija del avatar, no el visor 3D.
+- En Comparar, los dos avatares solo se ajustan a las medidas que están en ambas fechas; el resto de la figura no indica un cambio real.
+- Con el texto al 200 %, las letras de la gráfica crecen solo hasta el 150 %. Los mismos valores están en una tabla que sí crece por completo.
 - Si `npm ci` falla con `EPERM`, probablemente hay un servidor de Vite abierto (`npm run dev` o `npm run preview`) que bloquea un binario de `node_modules`: ciérralo y repite.
 
 ## Licencias
 
-La fuente Manrope se distribuye bajo la SIL Open Font License 1.1, y Three.js y el decodificador de meshoptimizer bajo la licencia MIT. El modelo base del avatar deriva de *Human Base Meshes* de Blender Studio (CC0). Ver [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md). Las imágenes y GIF de Gym visual del dataset de ejercicios no se usan.
+La fuente Manrope se distribuye bajo la SIL Open Font License 1.1, y Three.js, el decodificador de meshoptimizer, Chart.js y `@kurkle/color` bajo la licencia MIT. El modelo base del avatar deriva de *Human Base Meshes* de Blender Studio (CC0). Ver [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md). Las imágenes y GIF de Gym visual del dataset de ejercicios no se usan.
