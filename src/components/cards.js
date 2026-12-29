@@ -1,11 +1,6 @@
 import { icon } from './icons.js'
+import { formatChange, formatMeasurement } from '../services/anthropometry.js'
 import { escapeHtml } from '../utils/html.js'
-
-const numberFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
-const signedNumberFormat = new Intl.NumberFormat('es', {
-  maximumFractionDigits: 1,
-  signDisplay: 'exceptZero',
-})
 
 /**
  * Group of measurement values as a description list.
@@ -28,7 +23,7 @@ export function statList(items) {
             <dd class="stat__value numeric">
               ${
                 hasValue
-                  ? `${(signed ? signedNumberFormat : numberFormat).format(value)}<span class="stat__unit"> ${unit}</span>`
+                  ? `${(signed ? formatChange : formatMeasurement)(value)}<span class="stat__unit"> ${unit}</span>`
                   : `<span class="stat__empty-mark" aria-hidden="true">—</span><span class="stat__empty">Sin registro</span>`
               }
               ${hasValue && note ? `<span class="stat__note">${escapeHtml(note)}</span>` : ''}

@@ -30,6 +30,8 @@ export default {
     const manropeLicenseHref = escapeHtml(publicUrl('licenses/Manrope-OFL-1.1.txt'))
     const threeLicenseHref = escapeHtml(publicUrl('licenses/three.js-MIT.txt'))
     const meshoptLicenseHref = escapeHtml(publicUrl('licenses/meshoptimizer-MIT.txt'))
+    const chartLicenseHref = escapeHtml(publicUrl('licenses/chart.js-MIT.txt'))
+    const colorLicenseHref = escapeHtml(publicUrl('licenses/kurkle-color-MIT.txt'))
 
     container.innerHTML = `
       ${pageHeader({ title: 'Perfil', subtitle: 'Tus datos, preferencias y privacidad.', tape: true })}
@@ -96,6 +98,11 @@ export default {
         <div class="button-row">
           <a class="button button--text" href="${threeLicenseHref}">Licencia de Three.js</a>
           <a class="button button--text" href="${meshoptLicenseHref}">Licencia de meshoptimizer</a>
+        </div>
+        <p class="card__text">Las gráficas usan Chart.js y su librería de color, @kurkle/color, ambas bajo la licencia MIT.</p>
+        <div class="button-row">
+          <a class="button button--text" href="${chartLicenseHref}">Licencia de Chart.js</a>
+          <a class="button button--text" href="${colorLicenseHref}">Licencia de @kurkle/color</a>
         </div>
       </section>
     `

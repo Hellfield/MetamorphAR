@@ -132,6 +132,7 @@ const ANY_NUMBER_PATTERN = /^\d+(?:[.,]\d+)?$/
 const EARLIEST_DATE = '1900-01-01'
 
 const numberFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
+const changeFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1, signDisplay: 'exceptZero' })
 
 /**
  * Formats a measurement value for display (Spanish decimal comma).
@@ -140,6 +141,26 @@ const numberFormat = new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
  */
 export function formatMeasurement(value) {
   return numberFormat.format(value)
+}
+
+/**
+ * Formats a difference between two measurements with its sign (+1,2 / −0,5).
+ * @param {number} value
+ * @returns {string}
+ */
+export function formatChange(value) {
+  return changeFormat.format(value).replace('-', '−') // the minus sign, not a hyphen
+}
+
+/**
+ * Difference between two recorded values, rounded to the one decimal they are
+ * recorded with, so that 0.1 + 0.2 style leftovers never show.
+ * @param {number} from
+ * @param {number} to
+ * @returns {number} to minus from
+ */
+export function measurementChange(from, to) {
+  return Math.round((to - from) * 10) / 10
 }
 
 /**
