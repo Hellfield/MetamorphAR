@@ -49,7 +49,7 @@ export const AVATAR_VIEWS = Object.freeze({
 })
 
 const FIELD_OF_VIEW = 30 // degrees, vertical; narrow to limit perspective distortion
-const FRAME_MARGIN = 1.25 // breathing room around the body when framed (keeps it inside the visor corners)
+const FRAME_MARGIN = 1.25 // breathing room around the body when framed
 const MIN_ZOOM = 0.5 // closest distance, as a fraction of the framing distance
 const MAX_ZOOM = 1.6 // farthest distance, as a fraction of the framing distance
 const ZOOM_STEP = 1.25 // factor applied by zoomIn/zoomOut
@@ -104,10 +104,10 @@ export function createAvatarViewer(container, options = {}) {
   rimLight.position.set(-2, 2.5, -3)
   scene.add(keyLight, rimLight)
 
-  // Soft floor disc (brand secondary colour) so the figure does not float.
+  // Soft floor disc (Verde, like the rest of the stage) so the figure does not float.
   const floor = new Mesh(
     new CircleGeometry(0.42, 48),
-    new MeshBasicMaterial({ color: 0x83c5be, transparent: true, opacity: 0.35, depthWrite: false }),
+    new MeshBasicMaterial({ color: 0x005a2a, transparent: true, opacity: 0.16, depthWrite: false }),
   )
   floor.rotation.x = -Math.PI / 2
   scene.add(floor)

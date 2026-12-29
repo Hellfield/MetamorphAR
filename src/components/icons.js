@@ -1,5 +1,5 @@
 /**
- * Original rounded line icons (24x24, stroke-based), drawn for MetamorphAR.
+ * Original rounded line icons (24x24, stroke-based), drawn for Silhouette.
  * Icons are decorative: the element that uses them must provide a visible
  * text label or an aria-label.
  */

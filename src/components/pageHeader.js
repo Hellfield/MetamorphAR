@@ -6,7 +6,8 @@ import { publicUrl } from '../utils/url.js'
  * The router focuses this h1 after navigation.
  *
  * Brand accents (brand manual, graphic elements; one per screen):
- * - `cover`: Menta suave band with facets and the 32px horizontal logo (Home).
+ * - `cover`: Verde suave band with the enlarged wings of the symbol and the
+ *   horizontal logo at 32px (Home).
  * - `tape`: measuring tape under the title (main sections and the measuring flow).
  *
  * @param {{ title: string, subtitle?: string, cover?: boolean, tape?: boolean }} options
@@ -18,7 +19,7 @@ export function pageHeader({ title, subtitle, cover = false, tape = false }) {
   else if (tape) classes.push('page-header--tape')
   return `
     <header class="${classes.join(' ')}">
-      ${cover ? `<img class="cover__logo" src="${escapeHtml(publicUrl('brand/metamorphar-horizontal.svg'))}" alt="MetamorphAR" width="930" height="208" />` : ''}
+      ${cover ? `<img class="cover__logo" src="${escapeHtml(publicUrl('brand/silhouette-horizontal.svg'))}" alt="Silhouette" width="3080" height="740" />` : ''}
       <h1 class="page-header__title">${title}</h1>
       ${subtitle ? `<p class="page-header__subtitle">${subtitle}</p>` : ''}
     </header>

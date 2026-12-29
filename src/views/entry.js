@@ -12,7 +12,7 @@ export default {
     container.innerHTML = `
       <div class="entry">
         <header class="entry__brand cover cover--centered">
-          <img class="entry__logo" src="${escapeHtml(publicUrl('brand/metamorphar-vertical.svg'))}" alt="MetamorphAR" width="528" height="548" />
+          <img class="entry__logo" src="${escapeHtml(publicUrl('brand/silhouette-vertical.svg'))}" alt="Silhouette" width="1080" height="1023" />
           <p class="entry__tagline">Visualiza tu cambio, entiende tu evolución.</p>
         </header>
 
@@ -59,7 +59,7 @@ export default {
         </section>
 
         <footer class="entry__footer">
-          <p><small>MetamorphAR no es una herramienta médica ni de diagnóstico.</small></p>
+          <p><small>Silhouette no es una herramienta médica ni de diagnóstico.</small></p>
         </footer>
       </div>
     `

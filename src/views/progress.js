@@ -279,7 +279,7 @@ export default {
         <p id="compare-reason" class="card__text">La comparación entre fechas llegará en una próxima versión.</p>
         ${notice({
           tone: 'info',
-          text: 'Solo se comparan registros reales: MetamorphAR no muestra cuerpos hipotéticos ni predicciones.',
+          text: 'Solo se comparan registros reales: Silhouette no muestra cuerpos hipotéticos ni predicciones.',
         })}
       </section>
     `

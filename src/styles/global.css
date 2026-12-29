@@ -22,7 +22,7 @@ html {
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  font-family: var(--font-body);
+  font-family: var(--font-family);
   font-size: var(--text-md);
   line-height: var(--leading-normal);
   color: var(--color-text);
@@ -60,7 +60,6 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-heading);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-snug);
@@ -107,7 +106,7 @@ small {
 }
 
 a {
-  color: var(--color-primary-strong);
+  color: var(--color-primary);
   text-underline-offset: 0.15em;
 }
 
@@ -128,13 +127,13 @@ a {
 
 /* ---- Browser surfaces in the brand palette ---- */
 ::selection {
-  background: var(--color-secondary); /* Grafito on Menta: 7.22:1 */
+  background: var(--color-accent); /* Verde profundo on Amarillo: 8.62:1 */
   color: var(--color-text);
 }
 
 input,
 textarea {
-  caret-color: var(--color-primary-strong);
+  caret-color: var(--color-primary);
 }
 
 /* ---- Utilities ---- */

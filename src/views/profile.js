@@ -8,7 +8,7 @@ import { escapeHtml } from '../utils/html.js'
 import { publicUrl } from '../utils/url.js'
 
 const PRIVACY_ITEMS = [
-  'MetamorphAR no envía tus datos a ningún servidor.',
+  'Silhouette no envía tus datos a ningún servidor.',
   'Tus medidas se guardan solo en este navegador, en este dispositivo. No están cifradas: cualquiera con acceso a este navegador podría verlas.',
   'La app todavía no usa la cámara. Solo la pedirá para la realidad aumentada.',
 ]
@@ -26,7 +26,6 @@ const UPCOMING_ITEMS = [
 export default {
   title: 'Perfil',
   render(container) {
-    const interLicenseHref = escapeHtml(publicUrl('licenses/Inter-OFL-1.1.txt'))
     const manropeLicenseHref = escapeHtml(publicUrl('licenses/Manrope-OFL-1.1.txt'))
     const threeLicenseHref = escapeHtml(publicUrl('licenses/three.js-MIT.txt'))
     const meshoptLicenseHref = escapeHtml(publicUrl('licenses/meshoptimizer-MIT.txt'))
@@ -86,11 +85,10 @@ export default {
 
       <section class="card profile-section" aria-labelledby="profile-about-title">
         <h2 id="profile-about-title" class="card__title">Acerca de</h2>
-        <p class="card__text">Prototipo en desarrollo de un trabajo de grado. MetamorphAR no es una herramienta médica ni de diagnóstico.</p>
-        <p class="card__text">Fuentes tipográficas bajo la SIL Open Font License 1.1:</p>
+        <p class="card__text">Prototipo en desarrollo de un trabajo de grado. Silhouette no es una herramienta médica ni de diagnóstico.</p>
+        <p class="card__text">La tipografía es Manrope, bajo la SIL Open Font License 1.1.</p>
         <!-- Text buttons instead of inline links: the guide asks for 48px touch targets. -->
         <div class="button-row">
-          <a class="button button--text" href="${interLicenseHref}">Licencia de Inter</a>
           <a class="button button--text" href="${manropeLicenseHref}">Licencia de Manrope</a>
         </div>
         <p class="card__text">El visor 3D usa Three.js y el decodificador de meshoptimizer, ambos bajo la licencia MIT. El modelo base del avatar deriva de Human Base Meshes de Blender Studio, de dominio público (CC0).</p>
@@ -125,7 +123,7 @@ export default {
         if (clearStatus) {
           clearStatus.innerHTML = notice({
             tone: 'error',
-            text: 'No se pudieron borrar tus registros. Cierra otras pestañas de MetamorphAR e inténtalo de nuevo.',
+            text: 'No se pudieron borrar tus registros. Cierra otras pestañas de Silhouette e inténtalo de nuevo.',
           })
         }
         return

@@ -11,6 +11,7 @@
  *   1 — `measurementRecords` store (keyPath `id`), index `recordedOn`.
  */
 
+// The app's former name. Renaming the database would leave saved records behind.
 export const DB_NAME = 'metamorphar'
 export const DB_VERSION = 1
 

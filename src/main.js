@@ -1,9 +1,8 @@
 // Entry point: loads styles, builds the app shell and starts the router.
 
-// Self-hosted fonts (SIL OFL 1.1) — loaded locally so they work offline and
+// Self-hosted font (SIL OFL 1.1) — loaded locally so it works offline and
 // without requests to third-party font services.
 import '@fontsource-variable/manrope'
-import '@fontsource-variable/inter'
 
 import './styles/variables.css'
 import './styles/global.css'
@@ -91,7 +90,7 @@ async function startApp() {
     defaultPath: '/inicio',
     notFound,
     outlet: main,
-    appName: 'MetamorphAR',
+    appName: 'Silhouette',
     guard: (path) => {
       if (!isOnboardingCompleted() && !FIRST_LAUNCH_ROUTES.has(path) && !path.startsWith('/dev/')) {
         return '/onboarding/1'

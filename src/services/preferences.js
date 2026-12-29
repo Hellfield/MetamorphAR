@@ -4,6 +4,7 @@
  * (v0.3.0), never localStorage.
  */
 
+// Keeps the app's former name so nobody sees the onboarding again after the rename.
 const ONBOARDING_COMPLETED_KEY = 'metamorphar:onboardingCompleted'
 
 // In-memory fallback used when localStorage is unavailable (e.g. restricted

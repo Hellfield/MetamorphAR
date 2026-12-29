@@ -4,6 +4,18 @@
  * Breakpoints are in em so they follow the user's text size.
  */
 
+/* ---- Phone with enlarged text ---- */
+/* The wings would end up behind the logo and the title */
+@media (max-width: 19.99em) {
+  .page-header.cover::before {
+    content: none;
+  }
+
+  .cover .page-header__subtitle {
+    max-width: none;
+  }
+}
+
 /* ---- Tablet / desktop (>= 768px at default text size) ---- */
 @media (min-width: 48em) {
   .app-main {
@@ -41,22 +53,14 @@
     margin-top: 0;
   }
 
-  .cover:not(.cover--centered)::before {
+  .page-header.cover::before {
     top: -1rem;
     right: -2rem;
-    width: 22rem;
+    width: 21.2rem;
   }
 
   .cover--centered {
-    padding-bottom: var(--space-8);
-  }
-
-  .cover--centered::before {
-    right: -2rem;
-  }
-
-  .cover--centered::after {
-    left: -2rem;
+    padding-bottom: calc(var(--space-8) + var(--tape-height));
   }
 
   /* Home: avatar stage beside its description */
@@ -76,7 +80,7 @@
   }
 
   .avatar-card .avatar-model {
-    height: 15rem;
+    width: min(100%, 7.87rem); /* 15rem high */
   }
 
   .stage--full {
