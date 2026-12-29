@@ -74,23 +74,40 @@ const MODEL_HEIGHT = 816
 const MODEL_TAPE = { cx: 214, cy: 322, rx: 88, ry: 17, width: 24 }
 
 /**
- * The base model image with the measuring tape around its waist (optional).
- * Decorative: callers wrap it in an aria-hidden element and describe the state
- * in text.
+ * The same tape on a portrait of the person's avatar, as far from its waist as
+ * MODEL_TAPE is from the waist of the base model (y 305, half width 64).
+ */
+function portraitTape({ x, y, halfWidth }) {
+  const rx = halfWidth + 24
+  return { cx: x, cy: y + 17, rx, ry: rx * (MODEL_TAPE.ry / MODEL_TAPE.rx), width: MODEL_TAPE.width }
+}
+
+/**
+ * The avatar with the measuring tape around its waist (optional): the image of
+ * the base model or, when given, a portrait with the shape of the person's
+ * measurements. Decorative: callers wrap it in an aria-hidden element and
+ * describe the state in text.
  *
  * @param {object} [options]
  * @param {boolean} [options.tape=true]  draw the tape around the waist
  * @param {boolean} [options.animate=false]  wrap the tape in (once, on entry)
+ * @param {import('../modules/avatarPortrait.js').AvatarPortrait} [options.portrait]
  * @returns {string} HTML
  */
-export function avatarModel({ tape = true, animate = false } = {}) {
-  const parts = tape ? waistTape(MODEL_TAPE) : null
-  const viewBox = `0 0 ${MODEL_WIDTH} ${MODEL_HEIGHT}`
+export function avatarModel({ tape = true, animate = false, portrait } = {}) {
+  const { url, width, height } = portrait ?? {
+    url: avatarFrontUrl,
+    width: MODEL_WIDTH,
+    height: MODEL_HEIGHT,
+  }
+  const parts = tape ? waistTape(portrait ? portraitTape(portrait.waist) : MODEL_TAPE) : null
+  const viewBox = `0 0 ${width} ${height}`
+  const ratio = portrait ? ` style="--avatar-ratio: ${(width / height).toFixed(4)}"` : ''
   return `
-    <div class="avatar-model${animate ? ' avatar-model--animate' : ''}">
+    <div class="avatar-model${animate ? ' avatar-model--animate' : ''}"${ratio}>
       <span class="avatar-model__floor"></span>
       ${parts ? `<svg class="avatar-model__layer" viewBox="${viewBox}" focusable="false">${parts.back}</svg>` : ''}
-      <img class="avatar-model__image" src="${escapeHtml(avatarFrontUrl)}" alt="" width="${MODEL_WIDTH}" height="${MODEL_HEIGHT}" decoding="async" />
+      <img class="avatar-model__image" src="${escapeHtml(url)}" alt="" width="${width}" height="${height}" decoding="async" />
       ${
         parts
           ? `<svg class="avatar-model__layer avatar-model__layer--front" viewBox="${viewBox}" focusable="false">${parts.front}</svg>`
@@ -101,17 +118,18 @@ export function avatarModel({ tape = true, animate = false } = {}) {
 }
 
 /**
- * Home preview: the base model on the brand field. It is the same generic
- * model as in Mi cuerpo, not the user's body; the card says so.
+ * Home preview on the brand field: a portrait of the person's avatar or, without
+ * one, the generic base model. The card says which of the two it is.
  *
  * @param {object} [options]
  * @param {boolean} [options.animate=false]
+ * @param {import('../modules/avatarPortrait.js').AvatarPortrait} [options.portrait]
  * @returns {string} HTML
  */
-export function avatarPreviewStage({ animate = false } = {}) {
+export function avatarPreviewStage({ animate = false, portrait } = {}) {
   return `
     <div class="stage stage--compact stage--model" aria-hidden="true">
-      ${avatarModel({ animate })}
+      ${avatarModel({ animate, portrait })}
     </div>
   `
 }

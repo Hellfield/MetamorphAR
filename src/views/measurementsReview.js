@@ -124,12 +124,10 @@ export function createReviewView(mode) {
           ? `<p class="card__text">Sin medir en esta fecha: ${escapeHtml(listFormat.format(missingLabels))}.</p>`
           : ''
 
-      const representationEmptyState = isInitial
-        ? emptyState({
-            badge: 'En desarrollo',
-            iconName: 'body',
-            title: 'Tu primera representación',
-            text: 'El modelo 3D todavía no se ajusta a las medidas, así que por ahora estas no cambian tu avatar.',
+      const avatarNotice = isInitial
+        ? notice({
+            tone: 'info',
+            text: 'Con estas medidas se formará tu avatar 3D: una representación aproximada, no un escaneo ni un diagnóstico.',
           })
         : ''
 
@@ -145,7 +143,7 @@ export function createReviewView(mode) {
           </dl>
           ${missingNotice}
         </section>
-        ${representationEmptyState}
+        ${avatarNotice}
         <div data-save-error></div>
         <div class="button-row">
           <a class="button button--secondary" href="${formPath}">Editar</a>
@@ -206,7 +204,8 @@ export function createReviewView(mode) {
             text: `${isEdit ? 'El registro' : 'Tu registro'} del ${formatIsoDate(recordedOn)} quedó guardado en este dispositivo.`,
           })}
           <div class="button-row">
-            <a class="button button--primary" href="#/inicio">Ir a Inicio</a>
+            <a class="button button--primary" href="#/mi-cuerpo">Ver mi avatar</a>
+            <a class="button button--secondary" href="#/inicio">Ir a Inicio</a>
             <a class="button button--secondary" href="${HISTORY_PATH}">Ver historial</a>
           </div>
         `

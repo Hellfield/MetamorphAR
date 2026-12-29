@@ -9,8 +9,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   build: {
-    // Three.js (~670 kB minified, ~170 kB gzip) is its own chunk, loaded only
-    // when the 3D viewer opens, so it does not slow down the first screen.
+    // Three.js (~650 kB minified, ~165 kB gzip) is its own chunk, loaded only
+    // to draw an avatar: in Mi cuerpo, and in Home once there are measurements.
     chunkSizeWarningLimit: 700,
   },
 })

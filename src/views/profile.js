@@ -3,6 +3,7 @@ import { segmentedControl } from '../components/choice.js'
 import { notice } from '../components/notice.js'
 import { clearPreferences } from '../services/preferences.js'
 import { deleteDatabase } from '../services/storage.js'
+import { clearAvatarPortrait } from '../state/avatarPortrait.js'
 import { clearDrafts } from '../state/drafts.js'
 import { escapeHtml } from '../utils/html.js'
 import { publicUrl } from '../utils/url.js'
@@ -130,6 +131,7 @@ export default {
       }
 
       clearDrafts()
+      clearAvatarPortrait()
       clearPreferences()
       window.location.hash = '#/onboarding/1'
     }

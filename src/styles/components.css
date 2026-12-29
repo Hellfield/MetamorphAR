@@ -244,6 +244,11 @@
   box-shadow: var(--shadow-card);
 }
 
+.card[hidden],
+.badge[hidden] {
+  display: none;
+}
+
 .card__header {
   display: grid;
   gap: var(--space-1);
@@ -271,6 +276,11 @@
 
 .avatar-card__preview {
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* Same height empty, with the placeholder and with the avatar, so nothing jumps */
+.avatar-card__preview > .stage {
+  min-height: 16.25rem;
 }
 
 /* ---- Avatar stage (see avatarStage.js) ---- */
@@ -333,10 +343,11 @@
 
 /* ---- Base model image with the tape around its waist (see avatarStage.js) ---- */
 .avatar-model {
+  --avatar-ratio: 0.5245; /* width / height of the image; a portrait sets its own */
   position: relative;
   isolation: isolate;
-  width: min(100%, 7.08rem); /* 13.5rem high; smaller if enlarged text leaves less room */
-  aspect-ratio: 428 / 816;
+  width: min(100%, 13.5rem * var(--avatar-ratio)); /* 13.5rem high; smaller if enlarged text leaves less room */
+  aspect-ratio: var(--avatar-ratio);
 }
 
 .avatar-model__image {
@@ -363,7 +374,7 @@
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 120%;
+  width: calc(63% / var(--avatar-ratio)); /* depends on the height: open arms do not widen it */
   aspect-ratio: 8 / 1;
   border-radius: 50%;
   background: var(--color-primary);
@@ -1626,6 +1637,11 @@
 .viewer-status {
   width: 100%;
   text-align: left;
+}
+
+/* Inside a live region that is empty most of the time: the notice brings its own space. */
+[data-avatar-limits] > .notice {
+  margin-top: var(--space-4);
 }
 
 .viewer-status__loading {
